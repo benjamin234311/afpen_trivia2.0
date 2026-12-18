@@ -842,3 +842,45 @@ language sql stable set search_path = public as $$
       or (coalesce(a.auto_release, false) and a.closes_at is not null and a.closes_at <= now()
           and t.status in ('submitted','marked','disqualified'))
 $$;
+
+-- ---------------------------------------------------------------------
+-- Anti-cheating settings per trivia: on/off switch and the leave limit
+-- ---------------------------------------------------------------------
+alter table public.assessments
+  add column if not exists integrity_checks boolean not null default true,
+  add column if not exists max_violations int not null default 3 check (max_violations between 1 and 10);
+
+create or replace function public.record_violation(p_attempt uuid, p_kind text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t attempts; a assessments; lim int; last_at timestamptz; n int;
+begin
+  if p_kind not in ('left','printscreen') then raise exception 'Unknown event'; end if;
+  select * into t from attempts where id = p_attempt and student_id = auth.uid() for update;
+  if t.id is null then raise exception 'Attempt not found'; end if;
+  select * into a from assessments where id = t.assessment_id;
+  lim := coalesce(a.max_violations, 3);
+  if t.status <> 'in_progress' or not coalesce(a.integrity_checks, true) then
+    return jsonb_build_object('violations', t.violations, 'limit', lim, 'disqualified', t.disqualified, 'status', t.status);
+  end if;
+  -- one away episode can fire several browser events; count them once
+  select max((e->>'at')::timestamptz) into last_at from jsonb_array_elements(t.violation_log) e;
+  if last_at is not null and now() - last_at < interval '3 seconds' then
+    return jsonb_build_object('violations', t.violations, 'limit', lim, 'disqualified', false, 'status', t.status);
+  end if;
+  n := t.violations + 1;
+  update attempts set violations = n,
+    violation_log = violation_log || jsonb_build_array(jsonb_build_object('kind', p_kind, 'at', now()))
+  where id = p_attempt;
+  if n >= lim then
+    update attempts set disqualified = true, submitted_at = now(), status = 'disqualified' where id = p_attempt;
+    perform public.grade_attempt(p_attempt);  -- the marks trigger turns this into 0
+    insert into audit_log (actor, action, target, details)
+    values (auth.uid(), 'attempt.disqualified',
+      (select p.email from profiles p where p.id = t.student_id) || ' · ' || a.title,
+      jsonb_build_object('violations', n));
+    return jsonb_build_object('violations', n, 'limit', lim, 'disqualified', true, 'status', 'disqualified');
+  end if;
+  return jsonb_build_object('violations', n, 'limit', lim, 'disqualified', false, 'status', 'in_progress');
+end $$;
+revoke execute on function public.record_violation(uuid, text) from public, anon;
+grant execute on function public.record_violation(uuid, text) to authenticated;

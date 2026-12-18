@@ -590,6 +590,7 @@ a.rm-card:hover{border-color:#C9D3C6;box-shadow:var(--shadow);text-decoration:no
 
 /* ---------- quiz integrity ---------- */
 .q-card{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.q-card.open{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 .q-card input,.q-card textarea{-webkit-user-select:text;user-select:text}
 .q-card > :not(.wm){position:relative;z-index:1}
 .wm{position:absolute;inset:-60% -40%;z-index:0;display:flex;flex-wrap:wrap;gap:34px 56px;align-content:flex-start;transform:rotate(-24deg);pointer-events:none;opacity:.075;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
@@ -1568,7 +1569,7 @@ const DemoAPI = (() => {
       const a = { id: uid(), title: s.title, category: s.category, level: s.level,
         description: s.description || 'Weekly AFPEN trivia — answer every question before the timer runs out.',
         duration_min: s.active ? 12 : 10, opens_at: iso(opens), closes_at: iso(closes),
-        published: !s.draft, results_released: !!s.released, shuffle_questions: false, shuffle_options: true, auto_release: false,
+        published: !s.draft, results_released: !!s.released, shuffle_questions: false, shuffle_options: true, auto_release: false, integrity_checks: true, max_violations: 3,
         created_by: exam.id, created_at: iso(opens - 3 * D) };
       assessments.push(a);
       s.qs.forEach((q, qi) => {
@@ -1803,10 +1804,11 @@ const DemoAPI = (() => {
         Object.assign(a, p);
       } else {
         a = { id: uid(), title: '', category: 'General', description: '', level: 'All', duration_min: 15, opens_at: null, closes_at: null,
-          published: false, results_released: false, shuffle_questions: true, shuffle_options: true, auto_release: true, created_by: S.session, created_at: new Date().toISOString(), ...p };
+          published: false, results_released: false, shuffle_questions: true, shuffle_options: true, auto_release: true, integrity_checks: true, max_violations: 3, created_by: S.session, created_at: new Date().toISOString(), ...p };
         S.assessments.push(a); audit('assessment.created', a.title);
       }
       if (a.opens_at && a.closes_at && new Date(a.closes_at) <= new Date(a.opens_at)) throw new Error('Closing time must be after opening time');
+      if (a.max_violations != null && !(a.max_violations >= 1 && a.max_violations <= 10)) throw new Error('Warning limit must be 1–10');
       save(); return clone(withCount(a));
     },
     async deleteAssessment(id) {
@@ -1897,9 +1899,10 @@ const DemoAPI = (() => {
       if (!['left', 'printscreen'].includes(kind)) throw new Error('Unknown event');
       const t = S.attempts.find(x => x.id === id && u && x.student_id === u.id);
       if (!t) throw new Error('Attempt not found');
-      const lim = S.settings.max_violations || 3, log = t.violation_log || (t.violation_log = []);
+      const A = S.assessments.find(a => a.id === t.assessment_id) || {};
+      const lim = A.max_violations || 3, log = t.violation_log || (t.violation_log = []);
       const res = () => ({ violations: t.violations || 0, limit: lim, disqualified: !!t.disqualified, status: t.status });
-      if (t.status !== 'in_progress') return res();
+      if (t.status !== 'in_progress' || A.integrity_checks === false) return res();
       const last = log.length ? new Date(log[log.length - 1].at).getTime() : 0;
       if (Date.now() - last < 3000) return res();
       t.violations = (t.violations || 0) + 1; log.push({ kind, at: new Date().toISOString() });
@@ -2978,7 +2981,7 @@ const Exam = (() => {
         <div class="card card-pad" style="max-width:460px;text-align:center;padding:36px 28px">
           <div class="ic" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px;background:var(--red-soft);color:var(--red)">${icon('shield', 'style="width:28px;height:28px"')}</div>
           <h1 style="font-size:22px">Disqualified from this trivia</h1>
-          <p class="muted" style="margin:8px 0 22px">You left the quiz ${limit()} times, so it has ended and your score for <b>${esc(a.title)}</b> is 0. Your examiner can see when each time happened. You can still take next week's trivia as normal.</p>
+          <p class="muted" style="margin:8px 0 22px">${limit(a) === 1 ? 'You left the quiz' : `You left the quiz ${limit(a)} times`}, so it has ended and your score for <b>${esc(a.title)}</b> is 0. Your examiner can see when each time happened. You can still take next week's trivia as normal.</p>
           <div class="row" style="justify-content:center"><a class="btn" href="#/results">My results</a><a class="btn primary" href="#/">Back to dashboard</a></div></div></div>`);
       document.title = `Disqualified · ${a.title}`;
       return;
@@ -3003,7 +3006,7 @@ const Exam = (() => {
       t = (await api.myAttempts()).find(x => x.assessment_id === aid);
       if (!t) {
         if (aState(a) !== 'active') throw new Error('This assessment is not open.');
-        if (!await rules(root, a)) return;
+        if (guarded(a) && !await rules(root, a)) return;
         root.innerHTML = frame(a.title, '', loadingBlock());
         t = await api.startAttempt(aid);
       }
@@ -3030,10 +3033,11 @@ const Exam = (() => {
   function optOrder(q) { const idx = q.options.map((o, i) => i); return X.a.shuffle_options ? shuffle(idx, X.t.id + q.id) : idx; }
   // ---------- integrity: rules, leaving the page, Print Screen ----------
   let away = false, pendingWarn = false;
-  const limit = () => (App.settings && App.settings.max_violations) || 3;
+  const limit = (a = X && X.a) => (a && a.max_violations) || 3;
+  const guarded = a => !a || a.integrity_checks !== false;
   function rules(root, a) {
     return new Promise(resolve => {
-      const L = limit();
+      const L = limit(a);
       root.innerHTML = frame(a.title, '', `<div style="display:grid;place-items:center;flex:1;padding:24px">
         <div class="card card-pad rules" style="max-width:540px;padding:30px 26px">
           <div class="ic green" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:14px">${icon('shield', 'style="width:26px;height:26px"')}</div>
@@ -3054,7 +3058,7 @@ const Exam = (() => {
       $('[data-back]', root).onclick = () => { leave(); resolve(false); location.hash = '#/assessments'; };
     });
   }
-  const live = () => X && !X.submitted && !X.dq && X.root.querySelector('.exam-body');
+  const live = () => X && guarded(X.a) && !X.submitted && !X.dq && X.root.querySelector('.exam-body');
   function veil(on) { const e = X && X.root.querySelector('.exam'); if (e) e.classList.toggle('veiled', on); }
   function goneAway() {
     if (!live()) return;
@@ -3086,6 +3090,7 @@ const Exam = (() => {
   }
   function paintGuard() {
     const g = X && $('#guard', X.root); if (!g) return;
+    if (!guarded(X.a)) { g.remove(); return; }
     g.className = 'guard' + (X.v ? ' hit' : ''); g.innerHTML = `${icon('shield')}<span>${X.v ? `${X.v}/${limit() - 1} warnings` : 'Stay on this page'}</span>`;
   }
   document.addEventListener('visibilitychange', () => document.hidden ? goneAway() : cameBack());
@@ -3122,7 +3127,7 @@ const Exam = (() => {
         <section>
           <div class="row" style="margin-bottom:12px"><span class="small muted">${done} of ${n} answered</span><span class="spacer"></span><span class="small muted">${q.points} point${q.points > 1 ? 's' : ''}</span></div>
           <div class="progress" style="margin-bottom:18px" aria-hidden="true"><div style="width:${(done / n) * 100}%"></div></div>
-          <article class="q-card" aria-live="polite"><div class="wm" aria-hidden="true">${Array(40).fill(`<span>${esc(App.user.full_name || App.user.email)} · ${esc(App.user.student_id || App.user.email)}</span>`).join('')}</div>
+          <article class="q-card${guarded(a) ? '' : ' open'}" aria-live="polite">${guarded(a) ? `<div class="wm" aria-hidden="true">${Array(40).fill(`<span>${esc(App.user.full_name || App.user.email)} · ${esc(App.user.student_id || App.user.email)}</span>`).join('')}</div>` : ''}
             <div class="q-num">Question ${cur + 1} of ${n}</div>
             <h2 class="q-prompt">${esc(q.prompt)}</h2>
             <div>${body}</div>
@@ -3253,7 +3258,7 @@ async function duplicateNextWeek(a) {
   const qs = await api.listQuestions(a.id, { withKeys: true });
   const wk = 7 * 864e5, shift = iso => iso ? new Date(new Date(iso).getTime() + wk).toISOString() : null;
   const n = await api.saveAssessment({ title: nextWeekTitle(a.title), category: a.category, description: a.description, level: a.level, duration_min: a.duration_min,
-    opens_at: shift(a.opens_at), closes_at: shift(a.closes_at), published: false, results_released: false, shuffle_questions: a.shuffle_questions, shuffle_options: a.shuffle_options, auto_release: a.auto_release });
+    opens_at: shift(a.opens_at), closes_at: shift(a.closes_at), published: false, results_released: false, shuffle_questions: a.shuffle_questions, shuffle_options: a.shuffle_options, auto_release: a.auto_release, integrity_checks: a.integrity_checks, max_violations: a.max_violations });
   for (const q of qs) await api.saveQuestion(copyQ(q, n.id, q.position));
   return n;
 }
@@ -3474,6 +3479,11 @@ async function staffEditor(id) {
             <label class="check"><input type="checkbox" id="dso" ${a.shuffle_options ? 'checked' : ''}>Shuffle answer options for each student</label>
             <label class="check"><input type="checkbox" id="dar" ${a.auto_release ? 'checked' : ''}>Show scores, correct answers and explanations automatically when it closes</label>
             <span class="hint">Short answers that need checking stay hidden until you mark them.</span></div></div>
+          <div class="field"><label>Anti-cheating</label><div class="stack" style="gap:8px">
+            <label class="check"><input type="checkbox" id="dig" ${a.integrity_checks !== false ? 'checked' : ''}>Watch for students leaving the quiz page, hide questions off-screen and watermark them</label>
+            <div class="row wrap" style="gap:10px" id="dmvrow"><label for="dmv" class="small" style="font-weight:600">Disqualify on leaving for the</label>
+              <select class="input" id="dmv" style="width:auto">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${n === (a.max_violations || 3) ? 'selected' : ''}>${n === 1 ? '1st time (no warnings)' : n === 2 ? '2nd time (1 warning)' : n === 3 ? '3rd time (2 warnings)' : `${n}th time (${n - 1} warnings)`}</option>`).join('')}</select></div>
+            ${locked ? '<span class="hint">Students already taking it keep the rules shown to them when they started, apart from the limit, which applies straight away.</span>' : ''}</div></div>
           <div id="derr"></div><button class="btn navy">Save details</button></form></div></section>
         <section class="card"><div class="card-head"><div class="grow"><h2>Questions</h2><div class="small muted">${qs.length} question${qs.length === 1 ? '' : 's'} · ${total} point${total === 1 ? '' : 's'}</div></div>
           <button class="btn sm" data-draw>${icon('shuffle')}From bank</button><button class="btn primary sm" data-addq>${icon('plus')}Add question</button></div>
@@ -3509,12 +3519,13 @@ async function staffEditor(id) {
       if (!(d >= 1 && d <= 300)) { err.innerHTML = '<div class="form-err">Time limit must be 1–300 minutes.</div>'; return; }
       const o = fromLocalInput($('#do', v).value), c = fromLocalInput($('#dx', v).value);
       if (o && c && new Date(c) <= new Date(o)) { err.innerHTML = '<div class="form-err">Closing time must be after the opening time.</div>'; return; }
-      try { await busy($('#df button.navy', v), () => api.saveAssessment({ id: a.id, title: t, description: $('#dd', v).value.trim(), category: $('#dc', v).value.trim() || 'General', level: $('#dl', v).value, duration_min: d, opens_at: o, closes_at: c, shuffle_questions: $('#dsh', v).checked, shuffle_options: $('#dso', v).checked, auto_release: $('#dar', v).checked })); toast('Details saved'); render(); } catch (x) { err.innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
+      try { await busy($('#df button.navy', v), () => api.saveAssessment({ id: a.id, title: t, description: $('#dd', v).value.trim(), category: $('#dc', v).value.trim() || 'General', level: $('#dl', v).value, duration_min: d, opens_at: o, closes_at: c, shuffle_questions: $('#dsh', v).checked, shuffle_options: $('#dso', v).checked, auto_release: $('#dar', v).checked, integrity_checks: $('#dig', v).checked, max_violations: Number($('#dmv', v).value) })); toast('Details saved'); render(); } catch (x) { err.innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
     });
     const topicsP = api.listAllQuestions().then(all => [...new Set(all.map(x => x.topic).filter(Boolean))].sort()).catch(() => []);
     on(v, '[data-addq]', 'click', async () => questionModal(a.id, null, render, await topicsP));
     on(v, '[data-editq]', 'click', async (e, b) => questionModal(a.id, qs.find(q => q.id === b.dataset.editq), render, await topicsP));
     on(v, '[data-draw]', 'click', () => drawModal(a, render));
+    const dig = $('#dig', v), dmv = $('#dmvrow', v); const syncIg = () => { dmv.style.opacity = dig.checked ? 1 : .45; $('#dmv', v).disabled = !dig.checked; }; dig.onchange = syncIg; syncIg();
     on(v, '[data-delq]', 'click', async (e, b) => { if (await confirmDialog('Delete this question?', { ok: 'Delete', danger: true })) { await busy(b, () => api.deleteQuestion(b.dataset.delq)); toast('Question deleted'); render(); } });
     const move = async (i, j, b) => { const A = qs[i], B = qs[j]; await busy(b, async () => { await api.saveQuestion({ id: A.id, assessment_id: a.id, position: j + 1 }); await api.saveQuestion({ id: B.id, assessment_id: a.id, position: i + 1 }); }); render(); };
     on(v, '[data-up]', 'click', (e, b) => { const i = Number(b.dataset.up); qs.forEach((q, k) => q.position = k + 1); move(i, i - 1, b); });
