@@ -759,3 +759,86 @@ begin
   where q.assessment_id = t.assessment_id;
   return coalesce(out, '[]'::jsonb);
 end $$;
+
+-- ---------------------------------------------------------------------
+-- Quiz integrity: leaving the quiz page is recorded; the 3rd time disqualifies (score 0)
+-- ---------------------------------------------------------------------
+alter table public.attempts
+  add column if not exists violations int not null default 0,
+  add column if not exists violation_log jsonb not null default '[]'::jsonb,
+  add column if not exists disqualified boolean not null default false;
+alter table public.attempts drop constraint if exists attempts_status_check;
+alter table public.attempts add constraint attempts_status_check
+  check (status in ('in_progress','submitted','needs_marking','marked','disqualified'));
+alter table public.app_settings
+  add column if not exists max_violations int not null default 3 check (max_violations between 1 and 10);
+
+create or replace function public.record_violation(p_attempt uuid, p_kind text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t attempts; lim int; last_at timestamptz; n int;
+begin
+  if p_kind not in ('left','printscreen') then raise exception 'Unknown event'; end if;
+  select * into t from attempts where id = p_attempt and student_id = auth.uid() for update;
+  if t.id is null then raise exception 'Attempt not found'; end if;
+  select coalesce(max_violations, 3) into lim from app_settings where id = 1;
+  if t.status <> 'in_progress' then
+    return jsonb_build_object('violations', t.violations, 'limit', lim, 'disqualified', t.disqualified, 'status', t.status);
+  end if;
+  -- one away episode can fire several browser events; count them once
+  select max((e->>'at')::timestamptz) into last_at from jsonb_array_elements(t.violation_log) e;
+  if last_at is not null and now() - last_at < interval '3 seconds' then
+    return jsonb_build_object('violations', t.violations, 'limit', lim, 'disqualified', false, 'status', t.status);
+  end if;
+  n := t.violations + 1;
+  update attempts set violations = n,
+    violation_log = violation_log || jsonb_build_array(jsonb_build_object('kind', p_kind, 'at', now()))
+  where id = p_attempt;
+  if n >= lim then
+    update attempts set disqualified = true, submitted_at = now(), status = 'disqualified' where id = p_attempt;
+    perform public.grade_attempt(p_attempt);  -- the marks trigger turns this into 0
+    insert into audit_log (actor, action, target, details)
+    values (auth.uid(), 'attempt.disqualified',
+      (select p.email from profiles p where p.id = t.student_id) || ' · ' || (select a.title from assessments a where a.id = t.assessment_id),
+      jsonb_build_object('violations', n));
+    return jsonb_build_object('violations', n, 'limit', lim, 'disqualified', true, 'status', 'disqualified');
+  end if;
+  return jsonb_build_object('violations', n, 'limit', lim, 'disqualified', false, 'status', 'in_progress');
+end $$;
+revoke execute on function public.record_violation(uuid, text) from public, anon;
+grant execute on function public.record_violation(uuid, text) to authenticated;
+
+-- an examiner's manual marks can't lift a disqualification
+create or replace function public.guard_disqualified() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if old.disqualified then
+    new.disqualified := true; new.status := 'disqualified'; new.violations := old.violations; new.violation_log := old.violation_log;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.guard_disqualified() from public, anon, authenticated;
+drop trigger if exists attempts_guard_disqualified on public.attempts;
+create trigger attempts_guard_disqualified before update on public.attempts
+  for each row execute function public.guard_disqualified();
+
+create or replace function public.guard_disqualified_marks() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if exists (select 1 from attempts where id = new.attempt_id and disqualified) then
+    new.score := 0;
+    new.per_question := coalesce((select jsonb_object_agg(k, 0) from jsonb_object_keys(new.per_question) k), '{}'::jsonb);
+  end if;
+  return new;
+end $$;
+revoke execute on function public.guard_disqualified_marks() from public, anon, authenticated;
+drop trigger if exists marks_guard_disqualified on public.attempt_marks;
+create trigger marks_guard_disqualified before insert or update on public.attempt_marks
+  for each row execute function public.guard_disqualified_marks();
+
+-- disqualified results become visible like any other once the trivia closes
+create or replace function public.results_visible(a public.assessments, t public.attempts) returns boolean
+language sql stable set search_path = public as $$
+  select coalesce(a.results_released, false)
+      or (coalesce(a.auto_release, false) and a.closes_at is not null and a.closes_at <= now()
+          and t.status in ('submitted','marked','disqualified'))
+$$;

@@ -587,6 +587,22 @@ a.rm-card:hover{border-color:#C9D3C6;box-shadow:var(--shadow);text-decoration:no
 .progress.sm{height:5px;width:100%;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.flame.lit svg{animation:none}}
 
+
+/* ---------- quiz integrity ---------- */
+.q-card{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.q-card input,.q-card textarea{-webkit-user-select:text;user-select:text}
+.q-card > :not(.wm){position:relative;z-index:1}
+.wm{position:absolute;inset:-60% -40%;z-index:0;display:flex;flex-wrap:wrap;gap:34px 56px;align-content:flex-start;transform:rotate(-24deg);pointer-events:none;opacity:.075;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.exam.veiled .exam-body{filter:blur(18px);pointer-events:none;transition:filter .08s}
+.exam.veiled::after{content:"Quiz hidden — come back to this page";position:fixed;inset:auto 0 40% 0;text-align:center;font-family:var(--display);font-size:18px;color:var(--ink);z-index:5}
+.guard{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--green-2);background:var(--green-soft);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.guard svg{width:14px;height:14px}
+.guard.hit{color:var(--red);background:var(--red-soft)}
+.rule-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rule-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.5}
+.rule-list svg{width:18px;height:18px;flex:none;color:var(--green);margin-top:2px}
+@media (max-width:760px){.guard span{display:none}.guard{padding:6px}}
+
 @media (max-width:1180px){
   .g-main{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1634,7 +1650,7 @@ const DemoAPI = (() => {
     users.forEach(u => { if (u.status === 'pending') return; u.student_id = String(n++); u.phone = '024 000 ' + String(1000 + roster.length); roster.push({ student_id: u.student_id, full_name: u.full_name, academic_level: u.level, role: u.role, added_at: iso(now - 30 * D) }); });
     [['Yaw Boadu', '100'], ['Akua Sefa', '200'], ['Kofi Annan Jr', '300'], ['Edem Kumah', '400']].forEach(([nm, lv]) => roster.push({ student_id: String(n++), full_name: nm, academic_level: lv, role: 'student', added_at: iso(now - 30 * D) }));
     users.filter(u => u.status === 'pending').forEach(u => { u.status = 'active'; });
-    S = { v: 3, session: null, progress, roster, settings: { platform_name: 'AFPEN Trivia', allow_signups: true, grace_seconds: 30, levels: ['100','200','300','400'] },
+    S = { v: 3, session: null, progress, roster, settings: { platform_name: 'AFPEN Trivia', allow_signups: true, grace_seconds: 30, max_violations: 3, levels: ['100','200','300','400'] },
       users, assessments, questions, attempts, marks, announcements, audit, auditSeq: audit.length + 1 };
   }
 
@@ -1662,7 +1678,7 @@ const DemoAPI = (() => {
     return a.closes_at ? Math.min(end, new Date(a.closes_at).getTime()) : end;
   };
   // scores and answers show once released by an examiner, or automatically after closing (unless awaiting marking)
-  const resultsVisible = (a, t) => !!a.results_released || (!!a.auto_release && !!a.closes_at && new Date(a.closes_at) <= new Date() && ['submitted', 'marked'].includes(t.status));
+  const resultsVisible = (a, t) => !!a.results_released || (!!a.auto_release && !!a.closes_at && new Date(a.closes_at) <= new Date() && ['submitted', 'marked', 'disqualified'].includes(t.status));
   const norm = s => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 
   function gradeRaw(t, qs) {
@@ -1860,6 +1876,7 @@ const DemoAPI = (() => {
       const t = S.attempts.find(x => x.id === id && u && x.student_id === u.id);
       if (!t) throw new Error('Attempt not found');
       if (t.status !== 'in_progress') return t.status;
+      if (t.disqualified) return 'disqualified';
       const late = Date.now() > deadline(t) + S.settings.grace_seconds * 1e3;
       if (!late) t.answers = clone(answers || {});
       t.submitted_at = new Date().toISOString(); t.late = late;
@@ -1873,6 +1890,25 @@ const DemoAPI = (() => {
         }
       });
       if (n) save(); return n;
+    },
+    async accessToken() { return null; },
+    async recordViolation(id, kind) {
+      await wait(60); const u = active();
+      if (!['left', 'printscreen'].includes(kind)) throw new Error('Unknown event');
+      const t = S.attempts.find(x => x.id === id && u && x.student_id === u.id);
+      if (!t) throw new Error('Attempt not found');
+      const lim = S.settings.max_violations || 3, log = t.violation_log || (t.violation_log = []);
+      const res = () => ({ violations: t.violations || 0, limit: lim, disqualified: !!t.disqualified, status: t.status });
+      if (t.status !== 'in_progress') return res();
+      const last = log.length ? new Date(log[log.length - 1].at).getTime() : 0;
+      if (Date.now() - last < 3000) return res();
+      t.violations = (t.violations || 0) + 1; log.push({ kind, at: new Date().toISOString() });
+      if (t.violations >= lim) {
+        t.disqualified = true; t.submitted_at = new Date().toISOString(); grade(t); t.status = 'disqualified';
+        const m = S.marks.find(x => x.attempt_id === t.id); if (m) { m.score = 0; Object.keys(m.per_question).forEach(k => m.per_question[k] = 0); }
+        audit('attempt.disqualified', `${u.email} · ${(S.assessments.find(a => a.id === t.assessment_id) || {}).title}`);
+      }
+      save(); return res();
     },
     async myResults() {
       await wait(); const u = active(); if (!u) return [];
@@ -1904,6 +1940,7 @@ const DemoAPI = (() => {
       await wait(); if (!isStaff()) deny();
       const t = S.attempts.find(x => x.id === id);
       if (!t || t.status === 'in_progress') throw new Error('Attempt has not been submitted');
+      if (t.disqualified) throw new Error('This attempt was disqualified, so its score stays at 0');
       let total = 0, max = 0; const per = {};
       S.questions.filter(q => q.assessment_id === t.assessment_id).forEach(q => {
         const v = Math.max(0, Math.min(q.points, Number(points[q.id]) || 0));
@@ -2110,6 +2147,17 @@ const LiveAPI = (cfg) => {
     async saveProgress(id, answers) { ok(await sb.rpc('save_progress', { p_attempt: id, p_answers: answers })); },
     async submitAttempt(id, answers) { return ok(await sb.rpc('submit_attempt', { p_attempt: id, p_answers: answers })); },
     async closeExpired() { try { return ok(await sb.rpc('close_expired_attempts')); } catch (e) { return 0; } },
+    async accessToken() { return (await sb.auth.getSession()).data.session?.access_token || null; },
+    // keepalive lets the report finish even while the page is being hidden or closed
+    async recordViolation(id, kind, token) {
+      if (!token) return ok(await sb.rpc('record_violation', { p_attempt: id, p_kind: kind }));
+      const r = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/record_violation', { method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ p_attempt: id, p_kind: kind }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.message || 'Request failed');
+      return d;
+    },
     async myResults() { return ok(await sb.rpc('my_results')); },
     async attemptReview(id) { return ok(await sb.rpc('attempt_review', { p_attempt: id })); },
     async listAttempts(aid) {
@@ -2208,6 +2256,7 @@ function stateBadge(a, student = false) {
 }
 function attemptBadge(status, released) {
   if (status === 'in_progress') return '<span class="badge b-amber">In progress</span>';
+  if (status === 'disqualified') return '<span class="badge b-red">Disqualified</span>';
   if (released) return '<span class="badge b-green">Result released</span>';
   if (status === 'needs_marking') return '<span class="badge b-amber">Awaiting marking</span>';
   return '<span class="badge b-blue">Submitted</span>';
@@ -2924,6 +2973,16 @@ const Exam = (() => {
 
   function finished(root, a, status) {
     leave();
+    if (status === 'disqualified') {
+      root.innerHTML = frame(a.title, '', `<div style="display:grid;place-items:center;flex:1;padding:24px">
+        <div class="card card-pad" style="max-width:460px;text-align:center;padding:36px 28px">
+          <div class="ic" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px;background:var(--red-soft);color:var(--red)">${icon('shield', 'style="width:28px;height:28px"')}</div>
+          <h1 style="font-size:22px">Disqualified from this trivia</h1>
+          <p class="muted" style="margin:8px 0 22px">You left the quiz ${limit()} times, so it has ended and your score for <b>${esc(a.title)}</b> is 0. Your examiner can see when each time happened. You can still take next week's trivia as normal.</p>
+          <div class="row" style="justify-content:center"><a class="btn" href="#/results">My results</a><a class="btn primary" href="#/">Back to dashboard</a></div></div></div>`);
+      document.title = `Disqualified · ${a.title}`;
+      return;
+    }
     root.innerHTML = frame(a.title, '', `<div style="display:grid;place-items:center;flex:1;padding:24px">
       <div class="card card-pad" style="max-width:460px;text-align:center;padding:36px 28px">
         <div class="ic green" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px">${icon('checkCircle', 'style="width:28px;height:28px"')}</div>
@@ -2944,9 +3003,11 @@ const Exam = (() => {
       t = (await api.myAttempts()).find(x => x.assessment_id === aid);
       if (!t) {
         if (aState(a) !== 'active') throw new Error('This assessment is not open.');
+        if (!await rules(root, a)) return;
+        root.innerHTML = frame(a.title, '', loadingBlock());
         t = await api.startAttempt(aid);
       }
-      if (t.status !== 'in_progress') return finished(root, a, 'already');
+      if (t.status !== 'in_progress') return finished(root, a, t.status === 'disqualified' ? 'disqualified' : 'already');
       qs = await api.listQuestions(aid);
       if (!qs.length) throw new Error('This assessment has no questions yet.');
     } catch (e) {
@@ -2956,7 +3017,9 @@ const Exam = (() => {
     }
     if (a.shuffle_questions) qs = shuffle(qs, t.id);
     const end = Math.min(new Date(t.started_at).getTime() + a.duration_min * 60e3, a.closes_at ? new Date(a.closes_at).getTime() : Infinity);
-    X = { aid, root, a, t, qs, end, cur: 0, answers: { ...(t.answers || {}) }, submitted: false, saving: 'saved' };
+    X = { aid, root, a, t, qs, end, cur: 0, answers: { ...(t.answers || {}) }, submitted: false, saving: 'saved', v: t.violations || 0, token: null };
+    away = false; pendingWarn = false;
+    api.accessToken().then(k => { if (X) X.token = k; }).catch(() => {});
     window.addEventListener('beforeunload', unload);
     document.title = `${a.title} · In progress`;
     draw();
@@ -2965,6 +3028,81 @@ const Exam = (() => {
 
   // Each student sees answer options in their own order; the original index is what gets saved and graded.
   function optOrder(q) { const idx = q.options.map((o, i) => i); return X.a.shuffle_options ? shuffle(idx, X.t.id + q.id) : idx; }
+  // ---------- integrity: rules, leaving the page, Print Screen ----------
+  let away = false, pendingWarn = false;
+  const limit = () => (App.settings && App.settings.max_violations) || 3;
+  function rules(root, a) {
+    return new Promise(resolve => {
+      const L = limit();
+      root.innerHTML = frame(a.title, '', `<div style="display:grid;place-items:center;flex:1;padding:24px">
+        <div class="card card-pad rules" style="max-width:540px;padding:30px 26px">
+          <div class="ic green" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:14px">${icon('shield', 'style="width:26px;height:26px"')}</div>
+          <h1 style="font-size:22px">Before you begin</h1>
+          <p class="muted" style="margin:6px 0 16px">${esc(a.title)} · ${a.duration_min} minutes · the timer starts when you tap Start.</p>
+          <ul class="rule-list">
+            <li>${icon('lock')}<span><b>Stay on this page until you submit.</b> Switching apps or tabs, pulling down notifications, answering a call or locking your phone all count as leaving.</span></li>
+            <li>${icon('alert')}<span>${L === 1 ? '<b>If you leave, the quiz ends</b> and you score <b>0</b> for this trivia.' : `<b>The first ${L === 2 ? 'time' : `${L - 1} times`} you leave, you get a warning.</b> The ${L === 2 ? '2nd' : L === 3 ? '3rd' : L + 'th'} time, the quiz ends and you score <b>0</b> for this trivia.`}</span></li>
+            <li>${icon('eye')}<span><b>Questions are hidden whenever the quiz isn't in front of you</b>, and each question carries your name and Student ID.</span></li>
+            <li>${icon('clock')}<span>The timer keeps running if you leave. Your answers save automatically.</span></li>
+          </ul>
+          <div class="callout key" style="margin:16px 0"><span class="ic gold">${icon('bell')}</span><div><b class="h">Tip</b>Turn on <b>Do Not Disturb</b> first so a call or message doesn't pull you out of the quiz.</div></div>
+          <label class="check" style="margin-bottom:16px"><input type="checkbox" id="agree"> I understand the rules</label>
+          <div class="row wrap"><button class="btn primary lg" data-go disabled>${icon('play')}Start trivia</button><button class="btn lg" data-back>Not now</button></div></div></div>`);
+      const go = $('[data-go]', root);
+      $('#agree', root).onchange = e => { go.disabled = !e.target.checked; };
+      go.onclick = () => resolve(true);
+      $('[data-back]', root).onclick = () => { leave(); resolve(false); location.hash = '#/assessments'; };
+    });
+  }
+  const live = () => X && !X.submitted && !X.dq && X.root.querySelector('.exam-body');
+  function veil(on) { const e = X && X.root.querySelector('.exam'); if (e) e.classList.toggle('veiled', on); }
+  function goneAway() {
+    if (!live()) return;
+    veil(true);
+    if (away) return;
+    away = true; report('left');
+  }
+  function cameBack() {
+    if (!X || document.hidden || !document.hasFocus()) return;
+    away = false; veil(false);
+    if (pendingWarn && live()) { pendingWarn = false; warn(); }
+  }
+  async function report(kind) {
+    const x = X; if (!x) return;
+    try {
+      const r = await api.recordViolation(x.t.id, kind, x.token);
+      if (X !== x) return;
+      if (r.disqualified) { x.dq = true; clearTimeout(saveT); $$('.scrim').forEach(s => s.remove()); return finished(x.root, x.a, 'disqualified'); }
+      if (r.violations > x.v) { x.v = r.violations; paintGuard(); if (away) pendingWarn = true; else warn(); }
+    } catch (e) { /* offline: the server still enforces the deadline */ }
+  }
+  function warn() {
+    const left = limit() - X.v;
+    $$('.scrim').forEach(s => s.remove());
+    const m = openModal({ title: `Warning ${X.v} of ${limit() - 1}`, body: `<div class="form-err" style="margin-bottom:12px">You left the quiz page.</div>
+      <p class="muted">${left === 1 ? '<b>If you leave one more time, the quiz ends and you score 0 for this trivia.</b>' : `You can leave ${left - 1} more time${left - 1 > 1 ? 's' : ''} before you are disqualified.`} Stay on this page until you submit.</p>`,
+      foot: `<button class="btn primary" data-ok>Back to the quiz</button>` });
+    $('[data-ok]', m.el).onclick = () => m.close();
+  }
+  function paintGuard() {
+    const g = X && $('#guard', X.root); if (!g) return;
+    g.className = 'guard' + (X.v ? ' hit' : ''); g.innerHTML = `${icon('shield')}<span>${X.v ? `${X.v}/${limit() - 1} warnings` : 'Stay on this page'}</span>`;
+  }
+  document.addEventListener('visibilitychange', () => document.hidden ? goneAway() : cameBack());
+  window.addEventListener('blur', goneAway);
+  window.addEventListener('pagehide', goneAway);
+  window.addEventListener('focus', cameBack);
+  // Print Screen on computers (phones don't tell websites about screenshots)
+  const shot = e => {
+    if (!live()) return false;
+    const k = (e.key || '').toLowerCase();
+    return k === 'printscreen' || ((e.metaKey) && e.shiftKey && ['3', '4', '5', 's'].includes(k));
+  };
+  document.addEventListener('keyup', e => { if (shot(e)) { veil(true); setTimeout(() => !away && veil(false), 1500); report('printscreen'); } });
+  document.addEventListener('keydown', e => { if (shot(e)) veil(true); });
+  document.addEventListener('copy', e => { if (live() && !e.target.closest('input,textarea')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if (live() && e.target.closest('.q-card')) e.preventDefault(); });
+
   function answered(q) { const v = X.answers[q.id]; return v !== undefined && v !== null && v !== ''; }
 
   function draw() {
@@ -2976,6 +3114,7 @@ const Exam = (() => {
     else body = `<label class="sr" for="sa">Your answer</label><input class="input" id="sa" style="height:50px;font-size:16px" maxlength="200" placeholder="Type your answer" value="${esc(X.answers[q.id] || '')}" autocomplete="off">
       <p class="small muted" style="margin-top:8px">Short answer — spelling matters, but capital letters don't.</p>`;
     X.root.innerHTML = frame(a.title, `
+      <span class="guard" id="guard"></span>
       <span class="save-state hide-m" id="ss" aria-live="polite"></span>
       <div class="timer" id="tm" role="timer" aria-label="Time remaining">${icon('clock')}<span id="tmv">--:--</span></div>
       <button class="btn primary" data-submit>Submit</button>`, `
@@ -2983,7 +3122,7 @@ const Exam = (() => {
         <section>
           <div class="row" style="margin-bottom:12px"><span class="small muted">${done} of ${n} answered</span><span class="spacer"></span><span class="small muted">${q.points} point${q.points > 1 ? 's' : ''}</span></div>
           <div class="progress" style="margin-bottom:18px" aria-hidden="true"><div style="width:${(done / n) * 100}%"></div></div>
-          <article class="q-card" aria-live="polite">
+          <article class="q-card" aria-live="polite"><div class="wm" aria-hidden="true">${Array(40).fill(`<span>${esc(App.user.full_name || App.user.email)} · ${esc(App.user.student_id || App.user.email)}</span>`).join('')}</div>
             <div class="q-num">Question ${cur + 1} of ${n}</div>
             <h2 class="q-prompt">${esc(q.prompt)}</h2>
             <div>${body}</div>
@@ -3012,7 +3151,8 @@ const Exam = (() => {
     on(R, '[data-submit]', 'click', confirmSubmit);
     const sa = $('#sa', R);
     if (sa) { sa.addEventListener('input', () => { X.answers[q.id] = sa.value; queueSave(); refreshMeta(); }); sa.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (X.cur < n - 1) go(X.cur + 1); } }); setTimeout(() => sa.focus(), 20); }
-    paintSave(); tick();
+    paintSave(); paintGuard(); tick();
+    if (away) veil(true);
   }
   function refreshMeta() {
     const n = X.qs.length, done = X.qs.filter(answered).length;
@@ -3065,8 +3205,8 @@ const Exam = (() => {
     for (let i = 0; i < 3; i++) {
       try {
         if (btn) btn.disabled = true;
-        await api.submitAttempt(t.id, answers);
-        return finished(root, a, 'ok');
+        const st = await api.submitAttempt(t.id, answers);
+        return finished(root, a, st === 'disqualified' ? 'disqualified' : 'ok');
       } catch (e) {
         if (i === 2) { X.submitted = false; if (btn) btn.disabled = false; toast('Could not submit: ' + e.message + '. Check your connection and try again.', true); return; }
         await new Promise(r => setTimeout(r, 1500));
@@ -3489,7 +3629,7 @@ async function markModal(t) {
     const key = q => !q.key ? '—' : q.kind === 'mcq' ? esc(q.options[q.key.index]) : q.kind === 'tf' ? (q.key.value ? 'True' : 'False') : esc((q.key.accepted || []).join(' / '));
     const totalEl = () => rows.reduce((s, q) => s + (Number($(`[data-pts="${q.id}"]`, m.el).value) || 0), 0);
     const max = rows.reduce((s, q) => s + q.points, 0);
-    $('.modal-body', m.el).innerHTML = `<div class="row" style="margin-bottom:14px"><span class="muted">Submitted ${esc(fmtDT(t.submitted_at))}${t.late ? ' · <span style="color:var(--amber)">late</span>' : ''}</span><span class="spacer"></span><b class="num" id="tot" style="color:var(--navy);font-size:18px"></b></div>` +
+    $('.modal-body', m.el).innerHTML = flagLog(t) + `<div class="row" style="margin-bottom:14px"><span class="muted">Submitted ${esc(fmtDT(t.submitted_at))}${t.late ? ' · <span style="color:var(--amber)">late</span>' : ''}</span><span class="spacer"></span><b class="num" id="tot" style="color:var(--navy);font-size:18px"></b></div>` +
       rows.map((q, i) => { const needs = q.kind === 'short' && q.given && Number(q.awarded) < q.points; return `<div class="review-q" ${needs ? 'style="border-color:#F1DFB8;background:#FFFCF5"' : ''}><div class="row" style="align-items:flex-start;gap:14px">
         <div class="grow"><div class="row" style="gap:6px"><span class="tiny faint">Q${i + 1} · ${KIND[q.kind]}</span>${needs ? '<span class="badge b-amber plain">Check</span>' : ''}</div>
           <div style="font-weight:560;color:var(--navy);margin:2px 0 6px">${esc(q.prompt)}</div>
@@ -3497,7 +3637,8 @@ async function markModal(t) {
         <div style="width:96px;flex:none"><label class="tiny faint" for="p${i}">Points / ${q.points}</label><input class="input num" id="p${i}" type="number" min="0" max="${q.points}" step="0.5" data-pts="${q.id}" value="${Number(q.awarded)}"></div></div></div>`; }).join('');
     const upd = () => { $('#tot', m.el).textContent = `${totalEl()} / ${max}`; };
     on(m.el, '[data-pts]', 'input', upd); upd();
-    const save = $('[data-yes]', m.el); save.disabled = false;
+    const save = $('[data-yes]', m.el); save.disabled = t.status === 'disqualified';
+    if (t.status === 'disqualified') save.textContent = 'Disqualified — score stays 0';
     save.onclick = async () => {
       const pts = {}; let bad = false;
       rows.forEach(q => { const v = Number($(`[data-pts="${q.id}"]`, m.el).value); if (!(v >= 0 && v <= q.points)) bad = true; pts[q.id] = v; });
@@ -3506,20 +3647,24 @@ async function markModal(t) {
     };
   } catch (e) { $('.modal-body', m.el).innerHTML = `<div class="form-err">${esc(e.message)}</div>`; }
 }
+const flagBadge = t => t.violations > 0 ? ` <span class="badge ${t.status === 'disqualified' ? 'b-red' : 'b-amber'} plain" title="Times the student left the quiz page">${icon('shield', 'style="width:12px;height:12px;vertical-align:-1px"')} ${t.violations}</span>` : '';
+const flagLog = t => (t.violation_log || []).length ? `<div class="callout" style="background:var(--red-soft);margin-bottom:14px"><span class="ic" style="background:var(--red);color:#fff">${icon('shield')}</span><div><b class="h">${t.status === 'disqualified' ? 'Disqualified for leaving the quiz' : `Left the quiz ${t.violations} time${t.violations > 1 ? 's' : ''}`}</b>
+  ${t.violation_log.map(e => `${e.kind === 'printscreen' ? 'Print Screen pressed' : 'Left the page'} at ${esc(fmtDT(e.at))}`).join('<br>')}</div></div>` : '';
 async function staffMarking() {
   const [ts, as] = await Promise.all([api.listAttempts(), api.listAssessments()]);
   const f = App._mF || 'needs', aid = App._mA || 'any';
-  const tabs = { needs: 'Needs marking', submitted: 'Auto-marked', marked: 'Marked', all: 'All' };
-  const match = t => t.status !== 'in_progress' && (f === 'all' || (f === 'needs' && t.status === 'needs_marking') || (f === 'submitted' && t.status === 'submitted') || (f === 'marked' && t.status === 'marked')) && (aid === 'any' || t.assessment_id === aid);
+  const tabs = { needs: 'Needs marking', submitted: 'Auto-marked', marked: 'Marked', flagged: 'Flagged', all: 'All' };
+  const inTab = (t, k) => k === 'all' || (k === 'needs' ? t.status === 'needs_marking' : k === 'flagged' ? (t.violations > 0 || t.status === 'disqualified') : t.status === k);
+  const match = t => t.status !== 'in_progress' && inTab(t, f) && (aid === 'any' || t.assessment_id === aid);
   const list = ts.filter(match).sort((x, y) => new Date(y.submitted_at) - new Date(x.submitted_at));
-  const cnt = k => ts.filter(t => t.status !== 'in_progress' && (k === 'all' || (k === 'needs' ? t.status === 'needs_marking' : t.status === k)) && (aid === 'any' || t.assessment_id === aid)).length;
+  const cnt = k => ts.filter(t => t.status !== 'in_progress' && inTab(t, k) && (aid === 'any' || t.assessment_id === aid)).length;
   const html = `<div class="toolbar"><div class="tabs" role="tablist">${Object.entries(tabs).map(([k, l]) => `<button role="tab" aria-selected="${k === f}" class="${k === f ? 'on' : ''}" data-f="${k}">${l} <span class="faint">${cnt(k)}</span></button>`).join('')}</div>
       <span class="spacer"></span><select class="input" id="ma" style="width:auto;max-width:100%" aria-label="Filter by assessment"><option value="any">All assessments</option>${as.filter(a => a.published).map(a => `<option value="${a.id}" ${a.id === aid ? 'selected' : ''}>${esc(a.title)}</option>`).join('')}</select></div>
     <section class="card"><div class="table-wrap">${list.length ? `<table class="table-cards"><thead><tr><th>Student</th><th>Assessment</th><th>Submitted</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>
       ${list.map(t => `<tr><td class="full"><div class="row">${avatar(t.student, 'sm')}<div><div class="t">${esc(t.student.full_name)}</div><div class="tiny muted">Level ${esc(t.student.level)}</div></div></div></td>
-        <td data-l="Assessment" class="small">${esc(t.assessment_title)}</td><td data-l="Submitted" class="small">${esc(fmtDT(t.submitted_at))}${t.late ? ' <span class="badge b-amber plain">Late</span>' : ''}</td>
+        <td data-l="Assessment" class="small">${esc(t.assessment_title)}</td><td data-l="Submitted" class="small">${esc(fmtDT(t.submitted_at))}${t.late ? ' <span class="badge b-amber plain">Late</span>' : ''}${flagBadge(t)}</td>
         <td data-l="Score" class="num">${t.mark ? `<b style="color:var(--navy)">${t.mark.score}/${t.mark.max_score}</b> <span class="small muted">${pct(t.mark.score, t.mark.max_score)}%</span>` : '—'}</td>
-        <td data-l="Status">${t.status === 'needs_marking' ? '<span class="badge b-amber">Needs marking</span>' : t.status === 'marked' ? '<span class="badge b-green">Marked</span>' : '<span class="badge b-blue">Auto-marked</span>'}</td>
+        <td data-l="Status">${t.status === 'disqualified' ? '<span class="badge b-red">Disqualified</span>' : t.status === 'needs_marking' ? '<span class="badge b-amber">Needs marking</span>' : t.status === 'marked' ? '<span class="badge b-green">Marked</span>' : '<span class="badge b-blue">Auto-marked</span>'}</td>
         <td style="text-align:right"><button class="btn sm ${t.status === 'needs_marking' ? 'primary' : ''}" data-mark="${t.id}">${icon('pen')}${t.status === 'needs_marking' ? 'Mark' : 'Review'}</button></td></tr>`).join('')}
     </tbody></table>` : empty(f === 'needs' ? 'checkCircle' : 'inbox', f === 'needs' ? 'Nothing to mark' : 'No submissions here', f === 'needs' ? 'Written answers that need checking will appear here.' : '')}</div></section>`;
   return { html, bind: v => {
@@ -3561,7 +3706,7 @@ async function staffReports(id) {
     <section class="card" style="margin-top:20px"><div class="card-head"><div class="grow"><h2>Results by student</h2><div class="small muted">Visible to examiners and administrators only</div></div></div>
       <div class="card-body" style="padding-top:8px"><div class="table-wrap"><table class="table-cards"><thead><tr><th>#</th><th>Student</th><th>Level</th><th>Submitted</th><th>Score</th></tr></thead><tbody>
       ${board.map((t, i) => `<tr><td data-l="Rank" class="num muted">${i + 1}</td><td class="full"><div class="row">${avatar(t.student, 'sm')}<div class="t">${esc(t.student.full_name)}</div></div></td><td data-l="Level" class="small">${esc(t.student.level)}</td>
-        <td data-l="Submitted" class="small">${esc(fmtDT(t.submitted_at))}</td><td data-l="Score" class="num"><b style="color:var(--navy)">${t.mark.score}/${t.mark.max_score}</b> <span class="small muted">${pct(t.mark.score, t.mark.max_score)}%</span>${t.status === 'needs_marking' ? ' <span class="badge b-amber plain">Provisional</span>' : ''}</td></tr>`).join('')}
+        <td data-l="Submitted" class="small">${esc(fmtDT(t.submitted_at))}${flagBadge(t)}</td><td data-l="Score" class="num"><b style="color:var(--navy)">${t.mark.score}/${t.mark.max_score}</b> <span class="small muted">${pct(t.mark.score, t.mark.max_score)}%</span>${t.status === 'needs_marking' ? ' <span class="badge b-amber plain">Provisional</span>' : ''}${t.status === 'disqualified' ? ' <span class="badge b-red plain">Disqualified</span>' : ''}</td></tr>`).join('')}
       </tbody></table></div></div></section>`;
   return { html, bind: v => { $('#ra', v).onchange = e => { location.hash = `#/reports/${e.target.value}`; }; } };
 }
@@ -4352,7 +4497,7 @@ async function myAchievements() {
     api.myResults().catch(() => []), api.listAssessments().catch(() => []),
     myProgress().catch(() => ({})), (typeof myPlans === 'function' ? myPlans() : Promise.resolve([])),
   ]);
-  const done = new Set(res.filter(r => r.status !== 'in_progress').map(r => r.assessment_id));
+  const done = new Set(res.filter(r => r.status !== 'in_progress' && r.status !== 'disqualified').map(r => r.assessment_id));
   const now = Date.now();
   // published trivia in date order; a trivia still open that you haven't taken yet doesn't break your streak
   const seq = as.filter(a => a.published && a.opens_at && new Date(a.opens_at).getTime() <= now)
