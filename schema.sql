@@ -519,7 +519,136 @@ create trigger audit_settings after update on public.app_settings
   for each row execute function public.audit_settings();
 
 -- =====================================================================
---  AFTER YOU SIGN UP IN THE APP, make yourself the Super Administrator:
---    update public.profiles set role = 'admin', status = 'active'
---    where email = 'you@example.com';
+--  AFPEN roster: only students on the approved roster can register
+-- =====================================================================
+create table public.student_roster (
+  student_id     text primary key check (student_id ~ '^[A-Za-z0-9-]{4,20}$'),
+  full_name      text not null check (length(trim(full_name)) > 1),
+  academic_level text not null,
+  role           text not null default 'student' check (role in ('student','examiner','admin')),
+  claimed_by     uuid unique references public.profiles(id) on delete set null,
+  claimed_at     timestamptz,
+  added_at       timestamptz not null default now()
+);
+alter table public.student_roster enable row level security;
+-- Only administrators can read the roster; all writes go through the functions below
+create policy roster_admin_read on public.student_roster for select using (public.is_admin());
+
+alter table public.profiles
+  add column student_id text unique references public.student_roster(student_id) on update cascade,
+  add column phone text check (phone is null or phone ~ '^[0-9 +()-]{7,20}$');
+
+-- Pre-check used by the sign-up form (says nothing about who owns an ID)
+create or replace function public.check_student_id(p_student_id text) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare r student_roster;
+begin
+  select * into r from student_roster where student_id = trim(p_student_id);
+  if r.student_id is null then return 'not_found'; end if;
+  if r.claimed_by is not null and exists (
+       select 1 from auth.users u where u.id = r.claimed_by and u.email_confirmed_at is not null) then
+    return 'taken';
+  end if;
+  return 'ok';
+end $$;
+grant execute on function public.check_student_id(text) to anon, authenticated;
+
+-- New sign-ups must match the roster; name, level and role come from the roster
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare sid text := nullif(trim(new.raw_user_meta_data->>'student_id'), ''); r student_roster;
+begin
+  if not (select allow_signups from app_settings where id = 1) then
+    raise exception 'Registration is currently closed';
+  end if;
+  if sid is null then raise exception 'A Student ID is required to register'; end if;
+  select * into r from student_roster where student_id = sid for update;
+  if r.student_id is null then
+    raise exception 'Student not found. Please check your Student ID or contact the administrator.';
+  end if;
+  if r.claimed_by is not null then
+    if exists (select 1 from auth.users u where u.id = r.claimed_by and u.email_confirmed_at is not null) then
+      raise exception 'This Student ID is already registered. Contact the administrator if this is your ID.';
+    end if;
+    -- an earlier, never-confirmed sign-up loses the ID
+    update profiles set student_id = null, status = 'suspended' where id = r.claimed_by;
+  end if;
+  insert into profiles (id, email, full_name, level, role, status, student_id, phone)
+  values (new.id, new.email, r.full_name, r.academic_level, r.role, 'active', sid,
+          nullif(trim(new.raw_user_meta_data->>'phone'), ''));
+  update student_roster set claimed_by = new.id, claimed_at = now() where student_id = sid;
+  insert into audit_log (actor, action, target, details)
+  values (new.id, 'user.registered', new.email, jsonb_build_object('student_id', sid, 'role', r.role));
+  return new;
+end $$;
+
+-- Name, Student ID, role, status, level and email are managed by administrators only
+create or replace function public.protect_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.role       := old.role;
+    new.status     := old.status;
+    new.level      := old.level;
+    new.email      := old.email;
+    new.full_name  := old.full_name;
+    new.student_id := old.student_id;
+  end if;
+  return new;
+end $$;
+
+-- Admin: add or edit a roster entry (keeps a registered account in step)
+create or replace function public.admin_upsert_roster(p_student_id text, p_full_name text, p_level text, p_role text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  insert into student_roster (student_id, full_name, academic_level, role)
+  values (trim(p_student_id), trim(p_full_name), trim(p_level), p_role)
+  on conflict (student_id) do update
+    set full_name = excluded.full_name, academic_level = excluded.academic_level, role = excluded.role;
+  update profiles set full_name = trim(p_full_name), level = trim(p_level), role = p_role
+   where student_id = trim(p_student_id);
+  insert into audit_log (actor, action, target, details)
+  values (auth.uid(), 'roster.saved', trim(p_student_id),
+          jsonb_build_object('name', trim(p_full_name), 'level', trim(p_level), 'role', p_role));
+end $$;
+
+-- Admin: free a Student ID from the account using it (that account is suspended)
+create or replace function public.admin_release_roster(p_student_id text) returns void
+language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  select claimed_by into uid from student_roster where student_id = p_student_id;
+  if uid = auth.uid() then raise exception 'You cannot release your own Student ID'; end if;
+  update student_roster set claimed_by = null, claimed_at = null where student_id = p_student_id;
+  if uid is not null then update profiles set student_id = null, status = 'suspended' where id = uid; end if;
+  insert into audit_log (actor, action, target) values (auth.uid(), 'roster.released', p_student_id);
+end $$;
+
+-- Admin: remove an unregistered roster entry
+create or replace function public.admin_delete_roster(p_student_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  if exists (select 1 from student_roster where student_id = p_student_id and claimed_by is not null) then
+    raise exception 'Release the Student ID before deleting it';
+  end if;
+  delete from student_roster where student_id = p_student_id;
+  insert into audit_log (actor, action, target) values (auth.uid(), 'roster.deleted', p_student_id);
+end $$;
+
+revoke execute on function public.handle_new_user(), public.protect_profile(), public.audit_profiles(),
+  public.audit_assessments(), public.audit_settings(), public.attempt_deadline(public.attempts)
+  from public, anon, authenticated;
+revoke execute on function public.admin_upsert_roster(text,text,text,text), public.admin_release_roster(text),
+  public.admin_delete_roster(text) from public, anon;
+grant execute on function public.admin_upsert_roster(text,text,text,text), public.admin_release_roster(text),
+  public.admin_delete_roster(text) to authenticated;
+
+-- =====================================================================
+--  THEN load your roster (never commit real student data to a public repo):
+--    insert into public.student_roster (student_id, full_name, academic_level, role)
+--    values ('22012345', 'Surname Firstname', '400', 'admin'), ...;
+--  Set role 'admin' or 'examiner' for executives; everyone else 'student'.
 -- =====================================================================
