@@ -1258,6 +1258,11 @@ const DemoAPI = (() => {
       if (!u || u.password !== password) throw new Error('Invalid login credentials');
       S.session = u.id; save(); return clone(pub(u));
     },
+    async adminResetPassword(user_id) {
+      await wait(200); if (!isAdmin()) deny();
+      const u = S.users.find(x => x.id === user_id); if (!u) throw new Error('Unknown user');
+      const pw = 'Temp' + Math.random().toString(36).slice(2, 8); u.password = pw; audit('user.password_reset', u.email); save(); return pw;
+    },
     async verifySignupCode() { await wait(200); },
     async resendSignupCode() { await wait(200); },
     async recoverSend() { await wait(250); },
@@ -1509,9 +1514,10 @@ const LiveAPI = (cfg) => {
   const ok = ({ data, error }) => { if (error) throw new Error(error.message || 'Request failed'); return data; };
   const one = v => Array.isArray(v) ? (v[0] || null) : v;
   const uidNow = async () => (await sb.auth.getUser()).data.user?.id;
-  async function helper(body) {
-    const r = await fetch(cfg.supabaseUrl + '/functions/v1/auth-helper', { method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey }, body: JSON.stringify(body) });
+  async function helper(body, token) {
+    const headers = { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const r = await fetch(cfg.supabaseUrl + '/functions/v1/auth-helper', { method: 'POST', headers, body: JSON.stringify(body) });
     let d = {}; try { d = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error(d.error || 'Request failed');
     return d;
@@ -1557,14 +1563,13 @@ const LiveAPI = (cfg) => {
       return this.session();
     },
     async signUp({ student_id, email, password, phone }) {
-      const st = ok(await sb.rpc('check_student_id', { p_student_id: student_id }));
-      if (st === 'not_found') throw new Error('Student not found. Please check your Student ID or contact the administrator.');
-      if (st === 'taken') throw new Error('This Student ID is already registered. Contact the administrator if this is your ID.');
-      const { data, error } = await sb.auth.signUp({ email: email.trim(), password,
-        options: { data: { student_id, phone }, emailRedirectTo: location.origin + location.pathname } });
-      if (error) throw new Error(/database error/i.test(error.message) ? 'Registration failed. Check your Student ID, or contact the administrator.' : error.message);
-      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('An account with this email already exists. Try signing in.');
-      return { needsConfirm: !data.session };
+      await helper({ action: 'register', student_id, email: email.trim(), phone, password });
+      ok(await sb.auth.signInWithPassword({ email: email.trim(), password }));
+      return { needsConfirm: false };
+    },
+    async adminResetPassword(user_id) {
+      const { data } = await sb.auth.getSession();
+      return (await helper({ action: 'admin-reset', user_id }, data.session && data.session.access_token)).temp_password;
     },
     async verifySignupCode(email, token) { ok(await sb.auth.verifyOtp({ email, token, type: 'signup' })); },
     async resendSignupCode(email) { ok(await sb.auth.resend({ type: 'signup', email })); },
@@ -2025,7 +2030,7 @@ function renderAuth(root, mode = 'in', msg = '', ctx = {}) {
   if (mode === 'up') inner = `<h2>Create your account</h2><p class="muted" style="margin-bottom:22px">For AFPEN members on the official roster. Your name and level come from the roster.</p>
     <form id="f" novalidate>
       <div class="field"><label for="sid">Student ID</label><input class="input" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="e.g. 22012345"></div>
-      <div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="email"><span class="hint">We'll send a 6-digit code to confirm it's yours.</span></div>
+      <div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="email"><span class="hint">You can sign in with this email or your Student ID.</span></div>
       <div class="field"><label for="ph">Phone number</label><input class="input" id="ph" type="tel" autocomplete="tel" placeholder="e.g. 024 123 4567"></div>
       <div class="grid g-2" style="gap:12px">
         <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="new-password"><span class="hint">At least 8 characters</span></div>
@@ -2042,9 +2047,9 @@ function renderAuth(root, mode = 'in', msg = '', ctx = {}) {
     </form>
     <p class="small muted" style="margin-top:18px;text-align:center">Didn't get it? Check spam, or <a href="#" data-resend>send a new code</a>.</p>
     <div class="form-ok" style="margin-top:14px">Already tapped the link in the email? Your account is confirmed — <a href="#" data-mode="in">sign in here</a>.</div>`;
-  else if (mode === 'forgot') inner = `<h2>Reset your password</h2><p class="muted" style="margin-bottom:22px">Enter your email or Student ID. We'll email a code to the address on your account.</p>
-    <form id="f" novalidate><div class="field"><label for="idf">Email or Student ID</label><input class="input" id="idf" autocomplete="username"></div>
-    <div id="err">${msg}</div><button class="btn primary lg" style="width:100%">Send code</button></form>${back}`;
+  else if (mode === 'forgot') inner = `<div class="ic gold" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px">${icon('lock', 'style="width:24px;height:24px"')}</div>
+    <h2>Forgot your password?</h2><p class="muted" style="margin:8px 0 18px">Ask an AFPEN executive with Super Admin access to reset it. They'll give you a <b>temporary password</b>.</p>
+    <ol class="muted" style="padding-left:18px;line-height:1.8;margin:0 0 8px"><li>Contact the AFPEN Super Admin with your Student ID.</li><li>Sign in with the temporary password they give you.</li><li>Go to <b>Profile → Change password</b> and choose a new one.</li></ol>${back}`;
   else if (mode === 'reset') inner = `<h2>Choose a new password</h2><p class="muted" style="margin-bottom:22px">If an account matches <b>${esc(ctx.identifier)}</b>, a code is on its way to its email.</p>
     <form id="f" novalidate>
       <div class="field"><label for="code">Code from the email</label><input class="input" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" style="font-size:20px;letter-spacing:.3em;text-align:center"></div>
@@ -2077,7 +2082,8 @@ function renderAuth(root, mode = 'in', msg = '', ctx = {}) {
   const rs = $('[data-resend]', root);
   if (rs) rs.onclick = async e => { e.preventDefault(); try { await api.resendSignupCode(ctx.email); okm('A new code is on its way.'); } catch (x) { err(x.message); } };
   const isEmail = v => /^\S+@\S+\.\S+$/.test(v);
-  $('#f').addEventListener('submit', async e => {
+  const form = $('#f'); if (!form) return;
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = $('button.primary', root);
     $('#err').innerHTML = '';
@@ -3066,9 +3072,20 @@ function userModal(u) {
       <div class="field"><label for="ur">Role</label><select class="input" id="ur" ${self ? 'disabled' : ''}>${[['student', 'Student'], ['examiner', 'Examiner'], ['admin', 'Super Administrator']].map(([k, l]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="hint">Examiners can create, mark and release tests.</span></div>
       <div class="field"><label for="ul">Academic level</label><select class="input" id="ul">${levels.concat(levels.includes(u.level) ? [] : [u.level]).map(l => `<option value="${esc(l)}" ${u.level === l ? 'selected' : ''}>Level ${esc(l)}</option>`).join('')}</select></div></div>
-    ${self ? '' : `<div class="divider"></div><div class="row wrap">${u.status !== 'active' ? `<button class="btn primary" data-st="active">${icon('checkCircle')}${u.status === 'pending' ? 'Activate account' : 'Reactivate account'}</button>` : `<button class="btn danger" data-st="suspended">${icon('lock')}Suspend account</button>`}</div>`}`,
+    ${self ? '' : `<div class="divider"></div><div class="row wrap">${u.status !== 'active' ? `<button class="btn primary" data-st="active">${icon('checkCircle')}${u.status === 'pending' ? 'Activate account' : 'Reactivate account'}</button>` : `<button class="btn danger" data-st="suspended">${icon('lock')}Suspend account</button>`}
+      <button class="btn" data-pwreset>${icon('refresh')}Reset password</button></div><div id="pwout"></div>`}`,
     foot: `<button class="btn" data-no>Close</button><button class="btn navy" data-yes>Save changes</button>` });
   $('[data-no]', m.el).onclick = () => m.close();
+  const pr = $('[data-pwreset]', m.el);
+  if (pr) pr.onclick = async () => {
+    if (!await confirmDialog(`${esc(u.full_name || u.email)}'s current password will stop working. You'll get a temporary password to give them.`, { ok: 'Reset password', title: 'Reset password?' })) return;
+    try {
+      const pw = await busy(pr, () => api.adminResetPassword(u.id));
+      $('#pwout', m.el).innerHTML = `<div class="form-ok" style="margin-top:14px">Temporary password for <b>${esc(u.full_name || u.email)}</b>:<div style="font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;margin:8px 0;color:var(--ink)" id="tpw">${esc(pw)}</div>
+        <button class="btn sm" data-copy>${icon('copy')}Copy</button><div class="small" style="margin-top:8px">Share it with them privately. Ask them to change it under Profile → Change password. It won't be shown again.</div></div>`;
+      $('[data-copy]', m.el).onclick = async e => { try { await navigator.clipboard.writeText(pw); toast('Copied'); } catch (x) { toast('Copy not available — select the text instead', true); } };
+    } catch (x) {}
+  };
   const st = $('[data-st]', m.el);
   if (st) st.onclick = async () => { try { if (await setStatus(u, st.dataset.st, st)) { m.close(); render(); } } catch (x) {} };
   $('[data-yes]', m.el).onclick = async e => {

@@ -100,15 +100,13 @@ Only people on the approved **student roster** can create an account.
 - **Sign up:** Student ID, email, phone number and password. The Student ID must be on the roster and not already used. The student's name, academic level and role come from the roster, so nobody can type a different name or pick their own role.
 - **Executives:** roster entries can carry the role `admin` (Super Administrator) or `examiner`. That person gets the role automatically when they register.
 - **Sign in:** email **or** Student ID, plus password. Student IDs are resolved on the server (the `auth-helper` Edge Function), so email addresses are never exposed.
-- **Forgot password:** enter email or Student ID → a code is emailed to the account's address → enter the code and a new password.
 - **Roster page (Super Admin):** add or edit entries, see who has registered, remove unregistered IDs, and **Release** an ID if the wrong person registered with it (their account is suspended and the ID can be used again).
 - The roster is **not** public: only Super Administrators can read it, and it is never sent to the browser for anyone else.
 
-### Email codes
-For sign-up and password-reset codes, Supabase needs to send email:
-1. Supabase's built-in sender only delivers to members of your Supabase team. For real students, add your own sender under **Authentication → Emails → SMTP Settings** (a free Resend or Brevo account works).
-2. In **Authentication → Emails → Templates**, add `{{ .Token }}` to the *Confirm signup* and *Reset password* templates so the email shows the 6-digit code. The link in the email also works.
-3. Until SMTP is set up, turn off **Confirm email** (Authentication → Sign In / Providers → Email) so students can register; the roster check still applies.
+### No email needed
+Registration runs through the `auth-helper` Edge Function, which checks the roster and creates an already-confirmed account, so Supabase never has to send an email.
+- **Forgot password:** the student contacts a Super Admin, who opens **Users & roles → Manage → Reset password**. The site shows a one-time temporary password to pass on privately; the student then changes it under **Profile → Change password**.
+- Every reset is written to the audit log.
 
 ## Running the weekly trivia
 
