@@ -2040,7 +2040,8 @@ function renderAuth(root, mode = 'in', msg = '', ctx = {}) {
       <div id="err">${msg}</div>
       <button class="btn primary lg" style="width:100%">Verify & continue</button>
     </form>
-    <p class="small muted" style="margin-top:18px;text-align:center">Didn't get it? Check spam, or <a href="#" data-resend>send a new code</a>.</p>${back}`;
+    <p class="small muted" style="margin-top:18px;text-align:center">Didn't get it? Check spam, or <a href="#" data-resend>send a new code</a>.</p>
+    <div class="form-ok" style="margin-top:14px">Already tapped the link in the email? Your account is confirmed — <a href="#" data-mode="in">sign in here</a>.</div>`;
   else if (mode === 'forgot') inner = `<h2>Reset your password</h2><p class="muted" style="margin-bottom:22px">Enter your email or Student ID. We'll email a code to the address on your account.</p>
     <form id="f" novalidate><div class="field"><label for="idf">Email or Student ID</label><input class="input" id="idf" autocomplete="username"></div>
     <div id="err">${msg}</div><button class="btn primary lg" style="width:100%">Send code</button></form>${back}`;
