@@ -652,3 +652,47 @@ grant execute on function public.admin_upsert_roster(text,text,text,text), publi
 --    values ('22012345', 'Surname Firstname', '400', 'admin'), ...;
 --  Set role 'admin' or 'examiner' for executives; everyone else 'student'.
 -- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- Learning roadmaps: one study plan per member per course
+-- ---------------------------------------------------------------------
+create table if not exists public.learning_plans (
+  user_id      uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  course_id    text not null check (course_id ~ '^[a-z0-9-]{1,60}$'),
+  start_date   date not null default current_date check (start_date >= date '2024-01-01'),
+  study_days   smallint[] not null default '{1,3,5}'
+               check (cardinality(study_days) between 1 and 7 and study_days <@ '{0,1,2,3,4,5,6}'::smallint[]),
+  session_mins int  not null default 30 check (session_mins between 10 and 240),
+  status       text not null default 'active' check (status in ('active','paused','completed')),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  primary key (user_id, course_id)
+);
+alter table public.learning_plans enable row level security;
+
+create or replace function public.touch_learning_plan() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.updated_at := now();
+  if tg_op = 'UPDATE' then new.user_id := old.user_id; new.course_id := old.course_id; new.created_at := old.created_at; end if;
+  return new;
+end $$;
+revoke execute on function public.touch_learning_plan() from public, anon, authenticated;
+drop trigger if exists learning_plans_touch on public.learning_plans;
+create trigger learning_plans_touch before insert or update on public.learning_plans
+  for each row execute function public.touch_learning_plan();
+
+drop policy if exists plan_read on public.learning_plans;
+drop policy if exists plan_insert on public.learning_plans;
+drop policy if exists plan_update on public.learning_plans;
+drop policy if exists plan_delete on public.learning_plans;
+create policy plan_read on public.learning_plans for select
+  using (user_id = auth.uid() or public.is_staff());
+create policy plan_insert on public.learning_plans for insert
+  with check (user_id = auth.uid() and public.my_role() is not null);
+create policy plan_update on public.learning_plans for update
+  using (user_id = auth.uid() and public.my_role() is not null)
+  with check (user_id = auth.uid());
+create policy plan_delete on public.learning_plans for delete
+  using (user_id = auth.uid());
+grant select, insert, update, delete on public.learning_plans to authenticated;

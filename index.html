@@ -496,6 +496,75 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical}
 @media (prefers-reduced-motion:reduce){.loader .ring,.loader .ring2,.loader img,.bounce i,.boot::before,.boot::after{animation:none!important}.loading{opacity:1}}
 
 /* ---------- responsive ---------- */
+
+/* ---------- IT track: code blocks + external certificates ---------- */
+:root{--sky:#1B6FA8;--sky-2:#14598A;--sky-soft:#E4F0F9}
+.t-sky{background:var(--sky)}
+.codeblock{margin:4px 0 18px;border-radius:16px;overflow:hidden;background:#0F2233;border-left:6px solid var(--sky)}
+.codeblock pre{margin:0;padding:16px 18px;overflow-x:auto;color:#E6F0F7;font:14px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre}
+.codeblock .cap{display:flex;gap:8px;align-items:center;padding:9px 16px;background:#132C42;color:#9FC3DD;font-size:12.5px;font-weight:600}
+.codeblock .cap svg{width:14px;height:14px;flex:none}
+.ext-head{margin:34px 0 14px}
+.ext-head h2{font-family:var(--display);font-size:20px;color:var(--ink)}
+.ext-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ext{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sky);border-radius:var(--r-md);padding:16px;color:var(--text);text-decoration:none;box-shadow:var(--shadow)}
+.ext:hover{text-decoration:none;box-shadow:var(--shadow-lg)}
+.ext .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sky)}
+.ext b{color:var(--ink);font-size:15px}
+.ext span.p{font-size:13px;color:var(--muted)}
+.ext p{font-size:13.5px;color:var(--text);margin:0}
+.ext-mini{display:grid;gap:8px}
+.ext-mini a{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-decoration:none;background:var(--surface)}
+.ext-mini a b{color:var(--ink);font-size:14px}.ext-mini a span{font-size:12.5px;color:var(--sky)}
+
+/* ---------- roadmaps ---------- */
+.sec-title{font-family:var(--display);font-size:17px;color:var(--ink);margin:4px 0 12px}
+.rm-dots{display:flex;gap:5px;margin:12px 0 10px;flex-wrap:wrap}
+.rm-dots i{width:22px;height:8px;border-radius:99px;background:var(--line)}
+.rm-dots i.done{background:var(--green)}.rm-dots i.late{background:var(--terra)}.rm-dots i.today{background:var(--gold)}
+.date-tile.late{background:var(--terra-soft);border-color:#F0B9A5}.date-tile.late b{color:var(--terra-2)}.date-tile.late span{color:var(--terra-2)}
+a.li{text-decoration:none;color:inherit;border-radius:12px}a.li:hover{background:var(--bg);text-decoration:none}
+.rm-how p{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}.rm-how p:last-child{margin:0}
+.rm-how svg{width:17px;height:17px;flex:none;color:var(--green);margin-top:1px}
+.rm-start .cc-top{border-radius:var(--r-md)}
+.rm-hero h1{margin-bottom:6px}
+.rm-alert{background:var(--terra-soft);border:1.5px solid #F0B9A5;align-items:center;flex-wrap:wrap;margin-top:18px}
+.rm-alert b.h{color:var(--terra-2)}
+.ic.terra{background:var(--terra);color:#fff}
+.rm-line{list-style:none;margin:0;padding:0;position:relative}
+.rm-line::before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--line)}
+.rm-step{position:relative;display:flex;gap:14px;align-items:flex-start;margin:0 0 12px}
+.rm-node{position:relative;z-index:1;width:37px;height:37px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--surface);border:2.5px solid var(--line);color:var(--muted)}
+.rm-node svg{width:17px;height:17px}
+.rm-step.done .rm-node{background:var(--green);border-color:var(--green);color:#fff}
+.rm-step.late .rm-node{background:var(--terra);border-color:var(--terra);color:#fff}
+.rm-step.today .rm-node,.rm-step.current .rm-node{border-color:var(--gold);color:var(--forest);box-shadow:0 0 0 5px rgba(245,176,39,.22)}
+.rm-step.rm-cert .rm-node{background:var(--gold-soft);border-color:var(--gold);color:#8A5A06}
+.rm-step.rm-cert.done .rm-node{background:var(--gold);color:var(--forest)}
+.rm-step.nextstep .rm-node{background:var(--sky-soft);border-color:var(--sky);color:var(--sky)}
+.rm-card{flex:1;min-width:0;display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);color:var(--text);text-decoration:none}
+a.rm-card:hover{border-color:#C9D3C6;box-shadow:var(--shadow);text-decoration:none}
+.rm-card b{color:var(--ink)}
+.rm-step.current .rm-card{border-color:#F3D88E;background:#FFFBF0}
+.rm-step.late .rm-card{border-color:#F0B9A5}
+.rm-card.gold{background:#FFFBF0;border-color:#F3D88E}
+.rm-when{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.rm-step.late .rm-when{color:var(--terra-2)}.rm-step.done .rm-when{color:var(--green-2)}.rm-step.today .rm-when{color:#8A5A06}
+.rm-week{display:flex;gap:10px;align-items:baseline;margin:20px 0 10px 52px}
+.rm-week b{font-family:var(--display);font-size:13.5px;color:var(--ink)}.rm-week span{font-size:12.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}.kv span{color:var(--muted)}.kv b{color:var(--ink);text-align:right}
+.btn.danger-ghost{color:var(--red);border-color:transparent;background:transparent}.btn.danger-ghost:hover{background:var(--red-soft)}
+.pace-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pace{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit}
+.pace b{color:var(--ink);font-family:var(--display);font-size:14px}.pace span{font-size:12.5px;color:var(--muted)}
+.pace.on{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 3px rgba(10,143,91,.12)}
+.daychips{display:flex;gap:6px;flex-wrap:wrap}.daychips .chipbtn{padding:7px 12px}
+.rm-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px;text-decoration:none;color:var(--text)}
+.rm-strip:hover{text-decoration:none;border-color:#C9D3C6}
+.rm-strip svg{width:17px;height:17px;color:var(--green);flex:none}
+.rm-hero .btn{max-width:100%;white-space:normal;text-align:left;height:auto;min-height:44px}
+@media (max-width:760px){.pace-opts{grid-template-columns:1fr}.rm-week{margin-left:50px;flex-wrap:wrap;gap:2px 8px}.rm-line::before{left:17px}.rm-card{padding:10px 12px}.rm-card .btn{display:none}}
+
 @media (max-width:1180px){
   .g-main{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -667,6 +736,8 @@ const ICONS = {
   send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
   layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+  route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+  code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -1036,6 +1107,315 @@ const COURSES = [
 const lessonCount = () => COURSES.reduce((s, c) => s + c.lessons.length, 0);
 const courseById = id => COURSES.find(c => c.id === id);
 const trackById = id => TRACKS.find(t => t.id === id);
+
+// =====================================================================
+// AFPEN Learn — Information Technology track
+// =====================================================================
+const CODE = (code, caption = '') => ['code', code, caption];
+
+TRACKS.push({ id: 'it', name: 'Information Technology', short: 'IT', color: 'sky', icon: 'layers',
+  blurb: 'Python for engineers, cybersecurity and web basics — plus trusted free IT certificates from leading providers.' });
+
+COURSES.push(
+// ---------------------------------------------------------------------
+{ id: 'python-engineers', track: 'it', title: 'Python for Engineers', level: 'Beginner',
+  summary: 'Write your first Python programs and use them for real engineering calculations: heat flow, F₀ values, D-values and drying data.',
+  outcomes: ['Write and run simple Python programs', 'Use lists, loops and if-statements', 'Write reusable functions', 'Read data from a CSV file and summarise it'],
+  lessons: [
+  { id: 'py-start', title: 'Getting started: variables and calculations', mins: 15, body: [
+    P('Python is a free programming language that reads almost like English. Engineers use it to automate calculations, analyse lab data and draw graphs. You can install it from python.org, or run it in your browser with a free notebook tool such as Google Colab.'),
+    H('Variables hold values'),
+    P('A **variable** is a name for a value. You create one with `=`. Python works out whether it is a whole number, a decimal or text.'),
+    CODE(`# Heat leaking through a cold-room wall
+k = 0.025      # thermal conductivity, W/m·K
+A = 20         # wall area, m²
+dT = 32 - 2    # temperature difference, K
+L = 0.10       # thickness, m
+Q = k * A * dT / L
+print(f"Heat flow: {Q:.0f} W")`, 'Output: Heat flow: 150 W'),
+    UL(['`#` starts a **comment** — Python ignores it; it is for humans', '`* / + -` are multiply, divide, add, subtract; `**` is a power, so `10 ** 2` is 100', '`print()` shows a result', 'An **f-string** like `f"{Q:.0f} W"` puts a value inside text; `:.0f` means "0 decimal places"']),
+    KEY('Give variables meaningful names and write the units in a comment. Six months later you (and your examiner) will thank you.'),
+    GH('This is the same cold-room calculation from the Heat Transfer course. Once it is in Python, you can change the insulation thickness and rerun it in a second.'),
+  ], examples: [
+    { q: 'Write Python to convert 120 L/min to m³/s and print it.', steps: ['flow_L_min = 120', 'flow_m3_s = flow_L_min / 1000 / 60', 'print(flow_m3_s)'], answer: 'It prints **0.002**.' },
+    { q: 'What does `print(f"{2/3:.2f}")` show?', steps: ['2/3 = 0.6666…', '`:.2f` rounds to 2 decimal places'], answer: '**0.67**' },
+  ], resources: [
+    R('Reading', 'The Python Tutorial (official)', 'Python Software Foundation', 'https://docs.python.org/3/tutorial/'),
+    R('Course', 'Intro to Programming and Python (free certificate)', 'Kaggle Learn', 'https://www.kaggle.com/learn'),
+  ], quiz: [
+    { q: 'What does `10 ** 3` give in Python?', options: ['30', '1000', '13', '0.001'], a: 1, why: '`**` is a power: 10³ = 1000.' },
+    { q: 'What does Python do with a line starting with `#`?', options: ['Runs it twice', 'Ignores it — it is a comment', 'Prints it', 'Stops the program'], a: 1, why: 'Comments are notes for people.' },
+    { q: 'Which line stores 25 in a variable called temp?', options: ['25 = temp', 'temp == 25', 'temp = 25', 'print(temp 25)'], a: 2, why: 'A single `=` assigns a value; `==` compares.' },
+  ] },
+  { id: 'py-loops', title: 'Lists, loops and decisions', mins: 18, body: [
+    P('Real data comes in many readings, not one. A **list** stores many values in order; a **for loop** does the same job for each one; an **if** statement makes a decision.'),
+    CODE(`temps = [115, 118, 120, 121, 121]   # cold-spot temperature each minute, °C
+F0 = 0
+for T in temps:
+    L = 10 ** ((T - 121.1) / 10)    # lethal rate
+    F0 = F0 + L * 1                 # 1-minute steps
+print(f"F0 = {F0:.2f} min")
+if F0 >= 3:
+    print("Meets a 3-minute target")
+else:
+    print("Below a 3-minute target")`, 'Output: F0 = 3.47 min · Meets a 3-minute target'),
+    UL(['Lists use square brackets: `[115, 118, 120]`', 'The **indented** lines under `for` run once for each item — Python uses indentation (4 spaces) instead of brackets', '`if … else` chooses between two paths; the condition uses `>=`, `<`, `==` and so on']),
+    KEY('Indentation is part of Python\'s grammar. If a line under a loop is not indented, it is not inside the loop.'),
+  ], examples: [
+    { q: 'Given scores = [80, 65, 92], print how many are 70 or above.', steps: ['count = 0', 'for s in scores:', '    if s >= 70:', '        count = count + 1', 'print(count)'], answer: 'It prints **2**.' },
+    { q: 'How would you find the highest temperature in a list called temps?', steps: ['Python has a built-in function for this', 'print(max(temps))'], answer: '**max(temps)** — and `min()`, `sum()` and `len()` work the same way.' },
+  ], resources: [
+    R('Reading', 'The Python Tutorial — More Control Flow Tools', 'Python Software Foundation', 'https://docs.python.org/3/tutorial/'),
+    R('Course', 'CS50\'s Introduction to Programming with Python (free CS50 certificate)', 'Harvard University', 'https://cs50.harvard.edu/python/'),
+  ], quiz: [
+    { q: 'How does Python know which lines are inside a loop?', options: ['Curly brackets', 'Indentation', 'Semicolons', 'Capital letters'], a: 1, why: 'Indented lines belong to the loop.' },
+    { q: 'What does len([4, 8, 15]) return?', options: ['27', '3', '15', '4'], a: 1, why: 'len() counts items.' },
+    { q: 'Which symbol checks "greater than or equal to"?', options: ['=>', '>=', '==>', '≥='], a: 1, why: 'In Python it is >=.' },
+  ] },
+  { id: 'py-functions', title: 'Functions and libraries', mins: 16, body: [
+    P('A **function** packages a calculation so you can reuse it with different inputs. Python also ships with **libraries** — ready-made toolboxes such as `math`.'),
+    CODE(`import math
+
+def d_value(T, D_ref=0.21, T_ref=121.1, z=10):
+    """D-value (min) at temperature T (°C)."""
+    return D_ref * 10 ** ((T_ref - T) / z)
+
+def time_for_logs(n_logs, T):
+    """Minutes at T to achieve n log reductions."""
+    return n_logs * d_value(T)
+
+for T in [115, 118, 121.1]:
+    print(f"{T} °C: D = {d_value(T):.2f} min, 12D = {time_for_logs(12, T):.1f} min")
+print(round(math.log10(1000), 2))`, 'Output: 115 °C: D = 0.86 min, 12D = 10.3 min · 118 °C: D = 0.43 min … · 3.0'),
+    UL(['`def name(inputs):` starts a function; `return` sends the answer back', 'Inputs with `=` (like `z=10`) are **defaults** you can override', '`import math` loads the maths library: `math.log10`, `math.sqrt`, `math.pi` and more', 'Popular engineering libraries to learn next: **NumPy** (arrays), **pandas** (tables), **Matplotlib** (graphs)']),
+    KEY('If you copy and paste the same calculation twice, it should probably be a function.'),
+  ], examples: [
+    { q: 'Write a function that converts °C to K.', steps: ['def c_to_k(c):', '    return c + 273.15', 'print(c_to_k(25))'], answer: 'It prints **298.15**.' },
+  ], resources: [
+    R('Reading', 'The Python Tutorial — Defining Functions and Modules', 'Python Software Foundation', 'https://docs.python.org/3/tutorial/'),
+    R('Course', 'Scientific Computing with Python (free verified certification)', 'freeCodeCamp', 'https://www.freecodecamp.org/learn'),
+  ], quiz: [
+    { q: 'Which keyword sends a value back from a function?', options: ['print', 'return', 'send', 'def'], a: 1, why: 'return gives the result to whoever called the function.' },
+    { q: 'What does `import math` do?', options: ['Deletes maths', 'Loads the maths library so you can use math.log10 and friends', 'Prints maths', 'Nothing'], a: 1, why: 'It makes the library\'s functions available.' },
+    { q: 'In def d_value(T, z=10), what is z=10?', options: ['An error', 'A default value', 'A loop', 'A comment'], a: 1, why: 'If you don\'t pass z, it uses 10.' },
+  ] },
+  { id: 'py-data', title: 'Working with lab data', mins: 18, body: [
+    P('Lab results usually come as a table — often a **CSV file** (comma-separated values) exported from Excel or a data logger. Python can read it and summarise it in a few lines.'),
+    CODE(`import csv, io
+
+data = """time_h,moisture_pct
+0,60
+2,48
+4,37
+6,28
+8,21
+10,16
+"""
+times, moist = [], []
+for row in csv.DictReader(io.StringIO(data)):
+    times.append(float(row["time_h"]))
+    moist.append(float(row["moisture_pct"]))
+
+print("Readings:", len(moist))
+print("Average moisture:", round(sum(moist) / len(moist), 1), "%")
+rate = (moist[0] - moist[-1]) / (times[-1] - times[0])
+print("Average drying rate:", round(rate, 2), "% per hour")`, 'Output: Readings: 6 · Average moisture: 35.0 % · Average drying rate: 4.4 % per hour'),
+    UL(['To read a real file, replace `io.StringIO(data)` with `open("drying.csv")`', '`moist[0]` is the first item and `moist[-1]` the last', '`float()` turns text like "48" into a number', 'Next step: `pandas.read_csv("drying.csv")` and `matplotlib` to plot the drying curve']),
+    GH('Drying data like this comes from the gari, cocoa and maize examples in the Postharvest course — Python turns a page of readings into an answer in seconds.'),
+  ], examples: [
+    { q: 'scores = {"Ama": 80, "Kwame": 65, "Esi": 92}. Print each name with a grade (A ≥ 80, B ≥ 70, else C) and the top scorer.', steps: ['for name, s in scores.items():', '    grade = "A" if s >= 80 else "B" if s >= 70 else "C"', '    print(name, s, grade)', 'print("Top scorer:", max(scores, key=scores.get))'], answer: 'Ama 80 A · Kwame 65 C · Esi 92 A · **Top scorer: Esi**' },
+  ], resources: [
+    R('Course', 'Pandas and Data Visualization (free certificates)', 'Kaggle Learn', 'https://www.kaggle.com/learn'),
+    R('Course', 'Data Analysis with Python (free verified certification)', 'freeCodeCamp', 'https://www.freecodecamp.org/learn'),
+  ], quiz: [
+    { q: 'What does CSV stand for?', options: ['Computer System Value', 'Comma-Separated Values', 'Calculated Sample Variance', 'Coded Script Version'], a: 1, why: 'A simple text table with commas between columns.' },
+    { q: 'In Python, moist[-1] is…', options: ['The first item', 'The last item', 'An error', 'Minus the first item'], a: 1, why: 'Negative indexes count from the end.' },
+    { q: 'Which library is widely used to plot graphs?', options: ['Matplotlib', 'csv', 'math', 'print'], a: 0, why: 'Matplotlib draws charts.' },
+  ] },
+  ] },
+// ---------------------------------------------------------------------
+{ id: 'cyber-essentials', track: 'it', title: 'Cybersecurity Essentials', level: 'All levels',
+  summary: 'Protect your accounts, phone, money and data from the scams and attacks students actually face.',
+  outcomes: ['Recognise phishing and social-engineering tricks', 'Create strong passwords and turn on MFA', 'Protect mobile money and devices', 'Back up your work with the 3-2-1 rule'],
+  lessons: [
+  { id: 'cy-threats', title: 'The threats you will actually meet', mins: 12, body: [
+    P('Most attacks on ordinary people are not Hollywood hacking. They are tricks that get you to hand over a password, a code or money.'),
+    TBL(['Threat', 'What it looks like'], [['Phishing', 'Emails, SMS or WhatsApp messages that pretend to be a bank, school, courier or friend and ask you to click, log in or pay'], ['Social engineering', 'A caller "from customer care" who needs your PIN or the code that was just sent to you'], ['Malware', 'Fake apps, cracked software or attachments that steal data or lock your files'], ['Account takeover', 'Reused or weak passwords guessed or leaked from another site'], ['Unsafe Wi-Fi', 'Open public networks where traffic can be watched or faked']]),
+    KEY('Legitimate organisations do not ask for your PIN, password or one-time code. Anyone who asks for one is the attack.'),
+    GH('Mobile money fraud often starts with a call or message claiming money was "sent by mistake" or that your account will be blocked. Hang up and check your balance yourself, or call the official number printed by your provider.'),
+  ], examples: [
+    { q: 'You get an SMS: "Your MoMo wallet will be suspended in 2 hours. Verify now: bit.ly/xyz." What red flags do you see?', steps: ['Urgency and a threat ("2 hours", "suspended")', 'A shortened link hiding the real website', 'A request to "verify" through a link instead of the official app'], answer: '**Three red flags.** Don\'t click. Check in the official app or with the provider\'s official customer service.' },
+  ], resources: [
+    R('Course', 'Introduction to Cybersecurity (free, certificate of completion)', 'Cisco Networking Academy', 'https://www.cisco.com/site/us/en/learn/training-certifications/training/netacad/index.html'),
+    R('Reading', 'Recognize and report phishing', 'CISA Secure Our World', 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing'),
+  ], quiz: [
+    { q: 'A caller says he is from your network and needs the 6-digit code just sent to you. You should…', options: ['Read it out quickly', 'Refuse and hang up', 'Send it by SMS instead', 'Give half of it'], a: 1, why: 'One-time codes are never shared; that request is the scam.' },
+    { q: 'Which is phishing?', options: ['Your lecturer handing out notes', 'An email with a fake bank login link', 'A software update from the official app store', 'A friend calling you'], a: 1, why: 'Fake login links are classic phishing.' },
+    { q: 'Cracked (pirated) software is risky because…', options: ['It is slower', 'It often hides malware', 'It uses more paper', 'It is always in French'], a: 1, why: 'Malware is commonly bundled with cracked software.' },
+  ] },
+  { id: 'cy-passwords', title: 'Strong passwords and multi-factor authentication', mins: 14, body: [
+    P('A password\'s strength comes mostly from its **length** and **randomness**. Each extra character multiplies the number of possible guesses.'),
+    TBL(['Password type', 'Possible combinations'], [['8 lowercase letters', '26⁸ ≈ 2.1 × 10¹¹'], ['16 lowercase letters', '26¹⁶ ≈ 4.4 × 10²²'], ['12 characters from all 94 keyboard symbols', '94¹² ≈ 4.8 × 10²³']]),
+    UL(['**Long:** CISA recommends at least 16 characters', '**Random:** a passphrase of unrelated words (e.g. four random words) or a manager-generated password', '**Unique:** never reuse a password — one leak should not unlock everything', 'Use a **password manager** to create and remember them']),
+    H('Multi-factor authentication (MFA)'),
+    P('MFA means logging in needs something extra besides your password — a code from an authenticator app, a security key or an SMS. Even if your password leaks, the attacker is stuck. Turn it on for email first, because email can reset everything else.'),
+    KEY('Authenticator apps and security keys are stronger than SMS codes, but any MFA is far better than none.'),
+  ], examples: [
+    { q: 'How many times more combinations does a 16-letter lowercase password have than an 8-letter one?', steps: ['26¹⁶ ÷ 26⁸ = 26⁸', '26⁸ ≈ 2.1 × 10¹¹'], answer: 'About **200 billion times** more — length wins.' },
+  ], resources: [
+    R('Reading', 'Use strong passwords', 'CISA Secure Our World', 'https://www.cisa.gov/secure-our-world/use-strong-passwords'),
+    R('Reading', 'Turn on MFA', 'CISA Secure Our World', 'https://www.cisa.gov/secure-our-world/turn-mfa'),
+  ], quiz: [
+    { q: 'Which matters most for password strength?', options: ['Using your birthday', 'Length and randomness', 'Starting with a capital letter', 'Using the same password everywhere'], a: 1, why: 'Long, random and unique.' },
+    { q: 'Which account should get MFA first?', options: ['Your email', 'A game', 'A newsletter', 'None'], a: 0, why: 'Email can reset your other accounts.' },
+    { q: 'Reusing one password on many sites is risky because…', options: ['It is boring', 'One leak unlocks all your accounts', 'Websites forbid it', 'It is too long'], a: 1, why: 'Attackers try leaked passwords everywhere.' },
+  ] },
+  { id: 'cy-phishing', title: 'Spotting phishing and scams', mins: 12, body: [
+    P('Phishing works because it borrows trust and creates panic. CISA notes that more than 90% of successful cyber-attacks start with a phishing email. Slow down and check these signs:'),
+    UL(['**Urgency or threats:** "within 24 hours", "account blocked"', '**Too good to be true:** prizes, scholarships or jobs you never applied for', '**Mismatched sender or link:** hover over or long-press a link to see where it really goes', '**Requests for secrets or payment:** passwords, PINs, codes, "processing fees"', '**Unexpected attachments,** especially .zip, .exe or documents that ask you to "enable content"']),
+    KEY('When in doubt, go around the message: open the official app or website yourself, or call a number you already trust.'),
+  ], examples: [
+    { q: 'An email from "AFPEN-Executive@gmaiI.com" says you won a laptop and must pay a GHS 50 delivery fee. Spot the problems.', steps: ['The address uses a capital I instead of l in "gmail"', 'You did not enter any competition', 'Paying a fee to receive a prize'], answer: '**A scam.** Report it to the real executives through a channel you already know.' },
+  ], resources: [
+    R('Reading', 'Recognize and report phishing', 'CISA Secure Our World', 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing'),
+    R('Course', 'CS50\'s Introduction to Cybersecurity (free CS50 certificate)', 'Harvard University', 'https://cs50.harvard.edu/cybersecurity/'),
+  ], quiz: [
+    { q: 'How can you check where a link really goes?', options: ['Click it fast', 'Hover over it or long-press to preview the address', 'Forward it to friends', 'You cannot'], a: 1, why: 'Previewing shows the real destination.' },
+    { q: '"Pay a small fee to receive your prize" is a sign of…', options: ['Good luck', 'A scam', 'A bank', 'A lecturer'], a: 1, why: 'Advance-fee scams ask you to pay first.' },
+    { q: 'The safest response to a suspicious message from your "bank" is…', options: ['Reply with your PIN', 'Click the link', 'Contact the bank through its official app or number', 'Ignore your bank forever'], a: 2, why: 'Go around the message.' },
+  ] },
+  { id: 'cy-devices', title: 'Protecting your devices and data', mins: 12, body: [
+    UL(['**Update** your phone, laptop and apps — updates fix security holes; turn on automatic updates', '**Lock** devices with a PIN, pattern or fingerprint, and set a short auto-lock time', '**Install apps only** from official stores; check permissions', '**Avoid** logging in to banking on open public Wi-Fi; use mobile data if unsure', '**Encrypt:** modern phones encrypt when a screen lock is set; turn on device encryption on laptops']),
+    H('Back up with the 3-2-1 rule'),
+    P('Keep **3** copies of important work (like your project or thesis), on **2** different kinds of storage, with **1** copy somewhere else — for example your laptop, a flash drive, and a cloud drive.'),
+    GH('A stolen laptop the week before project submission is a disaster only if it held your only copy.'),
+  ], examples: [
+    { q: 'Your final-year project is only on your laptop. Design a 3-2-1 backup.', steps: ['Copy 1: the working file on your laptop', 'Copy 2: a weekly copy on an external drive or flash disk (a second kind of storage)', 'Copy 3: an automatic copy in a cloud drive (somewhere else)'], answer: '**3 copies, 2 kinds of storage, 1 off-site** — you can lose any one and still submit on time.' },
+  ], resources: [
+    R('Course', 'Free cybersecurity courses with digital credentials', 'IBM SkillsBuild', 'https://skillsbuild.org'),
+    R('Reading', 'Secure Our World: four easy ways to stay safe online', 'CISA', 'https://www.cisa.gov/secure-our-world/use-strong-passwords'),
+  ], quiz: [
+    { q: 'Why install software updates?', options: ['New wallpapers', 'They fix security holes', 'They delete files', 'They are optional decoration'], a: 1, why: 'Patches close known vulnerabilities.' },
+    { q: 'The 3-2-1 rule means…', options: ['3 passwords, 2 phones, 1 laptop', '3 copies, 2 storage types, 1 off-site', 'Back up every 3 years', '3 apps, 2 friends, 1 cloud'], a: 1, why: 'That is the classic backup rule.' },
+    { q: 'Safest place to install apps from?', options: ['Random links in WhatsApp', 'Official app stores', 'Unknown websites', 'Bluetooth from strangers'], a: 1, why: 'Official stores screen apps.' },
+  ] },
+  ] },
+// ---------------------------------------------------------------------
+{ id: 'web-basics', track: 'it', title: 'Web Basics: Build Your First Web Page', level: 'Beginner',
+  summary: 'Understand how the web works, write HTML and CSS, and publish your own page for free with GitHub Pages — just like this AFPEN site.',
+  outcomes: ['Explain how browsers, servers and URLs work', 'Structure a page with HTML', 'Style it with CSS', 'Publish it free on GitHub Pages'],
+  lessons: [
+  { id: 'web-how', title: 'How the web works', mins: 10, body: [
+    P('When you open a website, your **browser** (the client) asks a **server** for files, and the server sends them back. The address you type is a **URL**.'),
+    UL(['**DNS** turns a name like afpen.example into a server\'s numeric IP address', '**HTTPS** is the secure, encrypted version of HTTP — look for it before typing a password', '**HTML** gives a page its structure (headings, paragraphs, images)', '**CSS** controls how it looks (colours, fonts, layout)', '**JavaScript** makes it interactive (buttons, timers, quizzes)']),
+    KEY('Every website — including this one — is just HTML, CSS and JavaScript files that a browser downloads and displays.'),
+  ], examples: [
+    { q: 'In https://benjamin234311.github.io/afpen_trivia2.0/, which part is the domain and which is the path?', steps: ['https:// is the protocol', 'benjamin234311.github.io is the domain', '/afpen_trivia2.0/ is the path on that server'], answer: 'Domain: **benjamin234311.github.io** · path: **/afpen_trivia2.0/**' },
+  ], resources: [
+    R('Reading', 'Learn web development (free, beginner to comfortable)', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Learn_web_development'),
+  ], quiz: [
+    { q: 'Which language gives a page its structure?', options: ['CSS', 'HTML', 'DNS', 'HTTPS'], a: 1, why: 'HTML structures content.' },
+    { q: 'What does DNS do?', options: ['Styles pages', 'Turns domain names into IP addresses', 'Encrypts passwords', 'Stores photos'], a: 1, why: 'It is the internet\'s phone book.' },
+    { q: 'Before typing a password, check the address uses…', options: ['http://', 'https://', 'ftp://', 'www only'], a: 1, why: 'HTTPS encrypts the connection.' },
+  ] },
+  { id: 'web-html', title: 'HTML: structure your page', mins: 15, body: [
+    P('HTML uses **tags** in angle brackets. Most come in pairs — an opening tag and a closing tag with a slash.'),
+    CODE(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ama's Food Engineering Notes</title>
+</head>
+<body>
+  <h1>Ama's Food Engineering Notes</h1>
+  <p>I study <strong>food process engineering</strong>.</p>
+  <h2>Topics</h2>
+  <ul>
+    <li>Heat transfer</li>
+    <li>Drying of cocoa</li>
+  </ul>
+  <a href="https://developer.mozilla.org">Learn more on MDN</a>
+  <img src="cocoa.jpg" alt="Cocoa beans drying on a raised mat">
+</body>
+</html>`, 'Save as index.html and open it in your browser'),
+    UL(['`<h1>`–`<h6>` are headings; use one `<h1>` per page', '`<p>` paragraph · `<ul>`/`<li>` bullet list · `<a href="…">` link', '`<img>` needs `alt` text describing the picture for screen readers', 'The `viewport` line makes the page fit phone screens']),
+  ], examples: [
+    { q: 'Write HTML for a numbered list of three crops.', steps: ['Numbered lists use <ol> instead of <ul>', '<ol>', '  <li>Cassava</li>', '  <li>Cocoa</li>', '  <li>Maize</li>', '</ol>'], answer: 'Use **<ol>** with an **<li>** for each item.' },
+  ], resources: [
+    R('Reading', 'Structuring content with HTML', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Learn_web_development'),
+    R('Course', 'Responsive Web Design (free verified certification)', 'freeCodeCamp', 'https://www.freecodecamp.org/learn'),
+  ], quiz: [
+    { q: 'Which tag makes a link?', options: ['<link>', '<a>', '<href>', '<url>'], a: 1, why: '<a href="…"> creates a hyperlink.' },
+    { q: 'Why add alt text to images?', options: ['To make them bigger', 'So screen readers can describe them', 'To add colour', 'It is required for links'], a: 1, why: 'Alt text is essential for accessibility.' },
+    { q: 'A bullet (unordered) list uses…', options: ['<ol>', '<ul>', '<list>', '<bl>'], a: 1, why: '<ul> with <li> items.' },
+  ] },
+  { id: 'web-css', title: 'CSS: make it look good', mins: 15, body: [
+    P('CSS rules pick elements with a **selector** and set **properties**. Put them in a `<style>` block in the `<head>` or in a separate .css file.'),
+    CODE(`<style>
+  body {
+    font-family: system-ui, sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+    color: #13294b;
+  }
+  h1 { color: #0a8f5b; }
+  .card {
+    background: #fef2d3;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+</style>`, 'A class like .card is used as <div class="card">…</div>'),
+    UL(['Selectors: `h1` (all h1s), `.card` (class), `#menu` (one id)', '**Box model:** content → padding → border → margin', '`display: flex` lines items up in a row; `gap` spaces them; `flex-wrap` lets them wrap on phones', 'Colours can be names (`green`) or hex codes (`#0a8f5b`)']),
+    KEY('Design for phones first: keep widths flexible (max-width, %, flex-wrap) rather than fixed pixel widths.'),
+  ], examples: [
+    { q: 'Make every paragraph 18px and dark grey.', steps: ['Select all <p> elements', 'p { font-size: 18px; color: #333; }'], answer: '**p { font-size: 18px; color: #333; }**' },
+  ], resources: [
+    R('Reading', 'CSS styling basics', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Learn_web_development'),
+  ], quiz: [
+    { q: 'Which selector targets class="card"?', options: ['card', '#card', '.card', '<card>'], a: 2, why: 'A dot selects a class.' },
+    { q: 'Padding is space…', options: ['Outside the border', 'Inside the border, around the content', 'Between letters', 'Above the page'], a: 1, why: 'Margin is outside; padding is inside.' },
+    { q: 'display: flex is mainly used for…', options: ['Laying items out in rows or columns', 'Changing fonts', 'Adding images', 'Encrypting pages'], a: 0, why: 'Flexbox is a layout system.' },
+  ] },
+  { id: 'web-publish', title: 'Publish free with GitHub Pages', mins: 12, body: [
+    P('GitHub Pages hosts simple websites for free. This AFPEN site itself runs on it.'),
+    UL(['Create a free account at github.com and a **public** repository', 'Upload your `index.html` (and any images/CSS) to the **top level** of the repository — not inside a folder', 'Go to **Settings → Pages**, choose *Deploy from a branch*, **main**, **/ (root)**, then Save', 'After a minute or two your site is live at `https://YOUR-USERNAME.github.io/REPO-NAME/`', 'To update it, edit or upload files again — the site rebuilds automatically']),
+    KEY('The page must be named exactly index.html and sit at the top of the repository, or you will see "404 page not found".'),
+    GH('Build a personal portfolio page with your CV, projects and certificates from this site, and put the link on your CV and LinkedIn.'),
+  ], examples: [
+    { q: 'Your site shows 404. The repo has a folder "mysite" containing index.html. What is wrong?', steps: ['Pages looks for index.html at the top level', 'Your file is one folder down'], answer: '**Move index.html to the top level** (or open /mysite/ in the address).' },
+  ], resources: [
+    R('Reading', 'Learn web development', 'MDN Web Docs', 'https://developer.mozilla.org/en-US/docs/Learn_web_development'),
+    R('Course', 'CS50x: Introduction to Computer Science (free CS50 certificate)', 'Harvard University', 'https://cs50.harvard.edu/x/'),
+  ], quiz: [
+    { q: 'What must the main page be called?', options: ['home.html', 'index.html', 'main.html', 'page1.html'], a: 1, why: 'Servers open index.html by default.' },
+    { q: 'GitHub Pages on a free account needs the repository to be…', options: ['Private', 'Public', 'Deleted', 'Empty'], a: 1, why: 'Free Pages sites come from public repos.' },
+    { q: 'After uploading changes, the live site…', options: ['Never changes', 'Rebuilds automatically in a minute or two', 'Needs a new account', 'Is deleted'], a: 1, why: 'Pages redeploys on each commit.' },
+  ] },
+  ] },
+);
+
+// Trusted external programmes that award FREE certificates or badges (checked December 2026)
+const EXTERNAL_CERTS = [
+  { id: 'fcc', name: 'freeCodeCamp certifications', provider: 'freeCodeCamp', what: 'Responsive Web Design, JavaScript, Python, Relational Databases and more — free verified certifications.', url: 'https://www.freecodecamp.org/learn', tag: 'Coding' },
+  { id: 'cs50', name: 'CS50x, CS50 Python, CS50 Cybersecurity', provider: 'Harvard University', what: 'World-famous intro courses; the CS50 certificate is free (edX verified certificates cost extra).', url: 'https://cs50.harvard.edu/x/', tag: 'Computer science' },
+  { id: 'cisco', name: 'Introduction to Cybersecurity & Networking Basics', provider: 'Cisco Networking Academy', what: 'Free self-paced courses with a certificate of completion or digital badge.', url: 'https://www.cisco.com/site/us/en/learn/training-certifications/training/netacad/index.html', tag: 'Security & networks' },
+  { id: 'kaggle', name: 'Kaggle Learn', provider: 'Kaggle', what: 'Short hands-on courses (Python, Pandas, data visualisation, machine learning) with free completion certificates.', url: 'https://www.kaggle.com/learn', tag: 'Data' },
+  { id: 'ibm', name: 'IBM SkillsBuild', provider: 'IBM', what: 'Free courses in AI, cybersecurity, data and IT support with shareable digital credentials.', url: 'https://skillsbuild.org', tag: 'IT careers' },
+];
+
+// What to do after finishing each AFPEN course: external certificates (ids above) or another AFPEN course
+const NEXT_STEPS = {
+  'python-engineers': { ext: ['kaggle', 'fcc', 'cs50'], course: 'web-basics' },
+  'cyber-essentials': { ext: ['cisco', 'cs50', 'ibm'], course: 'python-engineers' },
+  'web-basics': { ext: ['fcc', 'cs50'], course: 'cyber-essentials' },
+  'heat-thermal': { ext: [], course: 'postharvest-ghana' },
+  'food-safety-haccp': { ext: [], course: 'heat-thermal' },
+  'postharvest-ghana': { ext: [], course: 'food-safety-haccp' },
+  'maths-excel-career': { ext: ['kaggle'], course: 'python-engineers' },
+};
 
 // =====================================================================
 // Demo data layer: same API as the live (Supabase) layer, kept in the
@@ -1518,6 +1898,26 @@ const DemoAPI = (() => {
       if (!old || score > old.score) mine[k] = { score, total, passed: passed || (old && old.passed) || false, completed_at: new Date().toISOString() };
       save(); return clone(mine[k]);
     },
+    async listPlans() {
+      await wait(40); const u = active(); if (!u) return [];
+      return clone(Object.values((S.plans || {})[u.id] || {}));
+    },
+    async savePlan(course_id, patch) {
+      await wait(60); const u = active(); if (!u) deny('Sign in to save your roadmap');
+      if (!/^[a-z0-9-]{1,60}$/.test(course_id)) throw new Error('Unknown course');
+      const row = {};
+      if ('start_date' in patch) { if (!/^\d{4}-\d{2}-\d{2}$/.test(patch.start_date)) throw new Error('Invalid start date'); row.start_date = patch.start_date; }
+      if ('study_days' in patch) { const d = [...new Set(patch.study_days.map(Number))]; if (!d.length || d.some(x => !Number.isInteger(x) || x < 0 || x > 6)) throw new Error('Pick at least one study day'); row.study_days = d.sort(); }
+      if ('session_mins' in patch) { const m = Number(patch.session_mins); if (!Number.isInteger(m) || m < 10 || m > 240) throw new Error('Session length must be 10–240 minutes'); row.session_mins = m; }
+      if ('status' in patch) { if (!['active', 'paused', 'completed'].includes(patch.status)) throw new Error('Invalid status'); row.status = patch.status; }
+      S.plans = S.plans || {}; const mine = S.plans[u.id] = S.plans[u.id] || {}, now = new Date().toISOString();
+      const base = mine[course_id] || { user_id: u.id, course_id, start_date: now.slice(0, 10), study_days: [1, 3, 5], session_mins: 30, status: 'active', created_at: now };
+      mine[course_id] = { ...base, ...row, updated_at: now }; save(); return clone(mine[course_id]);
+    },
+    async deletePlan(course_id) {
+      await wait(40); const u = active(); if (!u) deny();
+      if (S.plans && S.plans[u.id]) delete S.plans[u.id][course_id]; save();
+    },
     async listAnnouncements() {
       await wait(); const u = active(); if (!u) return [];
       return clone(S.announcements.filter(n => isStaff() || n.level === 'All' || n.level === u.level)
@@ -1698,6 +2098,19 @@ const LiveAPI = (cfg) => {
     async saveLessonProgress(course_id, lesson_id, score, total, passed) {
       return ok(await sb.from('lesson_progress').upsert({ course_id, lesson_id, score, total, passed }, { onConflict: 'user_id,course_id,lesson_id' }).select().single());
     },
+    async listPlans() {
+      const id = await uidNow();
+      return ok(await sb.from('learning_plans').select('*').eq('user_id', id));
+    },
+    async savePlan(course_id, patch) {
+      const row = { course_id };
+      for (const k of ['start_date', 'study_days', 'session_mins', 'status']) if (k in patch) row[k] = patch[k];
+      return ok(await sb.from('learning_plans').upsert(row, { onConflict: 'user_id,course_id' }).select().single());
+    },
+    async deletePlan(course_id) {
+      const id = await uidNow();
+      ok(await sb.from('learning_plans').delete().eq('user_id', id).eq('course_id', course_id));
+    },
     async listAnnouncements() { return ok(await sb.from('announcements').select('*').order('created_at', { ascending: false })); },
     async createAnnouncement(p) { return ok(await sb.from('announcements').insert({ title: p.title, body: p.body || '', level: p.level || 'All' }).select().single()); },
     async deleteAnnouncement(id) { ok(await sb.from('announcements').delete().eq('id', id)); },
@@ -1866,7 +2279,7 @@ async function buildNotifications() {
 // ---------- navigation ----------
 function navFor(role) {
   if (role === 'student') return [
-    { g: 'Learn', items: [['#/', 'home', 'Dashboard'], ['#/learn', 'book', 'Courses'], ['#/assessments', 'clipboard', 'Weekly trivia'], ['#/results', 'chart', 'My results']] },
+    { g: 'Learn', items: [['#/', 'home', 'Dashboard'], ['#/learn', 'book', 'Courses'], ['#/roadmap', 'route', 'My roadmap'], ['#/assessments', 'clipboard', 'Weekly trivia'], ['#/results', 'chart', 'My results']] },
     { g: 'Stay updated', items: [['#/announcements', 'megaphone', 'Announcements'], ['#/profile', 'user', 'Profile']] },
   ];
   const staff = [['#/', 'home', 'Overview'], ['#/assessments', 'clipboard', 'Assessments'], ['#/bank', 'book', 'Question bank'], ['#/marking', 'pen', 'Marking', 'marking'], ['#/reports', 'bars', 'Reports']];
@@ -1917,7 +2330,7 @@ function shell(title, crumb, body, counts = {}) {
       <main class="content" id="view">${body}</main>
     </div>
     <nav class="bottom-nav" aria-label="Quick navigation">
-      ${mob.map(([h, ic, l, k]) => `<a href="${h}" class="${isOn(h) ? 'on' : ''}">${icon(ic)}<span>${esc({ 'My results': 'Results', 'Question bank': 'Bank', 'Users & roles': 'Users', 'Weekly trivia': 'Trivia' }[l] || l)}</span>${k && counts[k] ? `<span class="count">${counts[k]}</span>` : ''}</a>`).join('')}
+      ${mob.map(([h, ic, l, k]) => `<a href="${h}" class="${isOn(h) ? 'on' : ''}">${icon(ic)}<span>${esc({ 'My results': 'Results', 'Question bank': 'Bank', 'Users & roles': 'Users', 'Weekly trivia': 'Trivia', 'My roadmap': 'Roadmap' }[l] || l)}</span>${k && counts[k] ? `<span class="count">${counts[k]}</span>` : ''}</a>`).join('')}
       <button data-more aria-label="More options">${icon('menu')}<span>More</span></button>
     </nav>
   </div>`;
@@ -2286,7 +2699,7 @@ async function studentDashboard() {
     : empty('chart', 'No released results yet', 'Your progress chart appears after your first result is released.');
   const trend = rel_.length > 1 ? pct(rel_.at(-1).score, rel_.at(-1).max_score) - pct(rel_.at(-2).score, rel_.at(-2).max_score) : null;
 
-  const learn = await continueCard();
+  const learn = await continueCard(), roadmap = await roadmapCard();
   const html = `
     ${heroBanner({ av: u, title: `${greeting()}, ${esc(firstName(u))}`, sub: avail.length ? `You have ${avail.length} trivia challenge${avail.length > 1 ? 's' : ''} waiting. Let's go!` : "You're all caught up on this week's trivia — keep learning.",
       pills: [['user', `Level ${esc(u.level)}`], ['book', `${learn.total} lesson${learn.total === 1 ? '' : 's'} passed`], ['award', `${learn.certs.length} certificate${learn.certs.length === 1 ? '' : 's'}`]],
@@ -2310,6 +2723,7 @@ async function studentDashboard() {
       </div>
       <div class="stack">
         ${learn.html}
+        ${roadmap}
         <section class="card"><div class="card-head"><h2 class="grow">Upcoming</h2><a class="small" href="#/assessments">See all</a></div>
           <div class="card-body">${upcoming.length ? `<div class="list">${upcoming.slice(0, 4).map(a => { const d = new Date(a.opens_at); return `<div class="li">
             <div class="date-tile"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB', { month: 'short' })}</span></div>
@@ -3275,7 +3689,7 @@ ROUTES.admin = { ...ROUTES.examiner, '/': adminOverview, '/users': adminUsers, '
 // AFPEN Learn: public landing, catalogue, course, lesson, certificate
 // =====================================================================
 const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
-const TCOL = { emerald: 'var(--green)', terra: 'var(--terra)', gold: 'var(--gold)', navy: 'var(--navy)' };
+const TCOL = { emerald: 'var(--green)', terra: 'var(--terra)', gold: 'var(--gold)', navy: 'var(--navy)', sky: 'var(--sky)' };
 const tInk = c => c === 'gold' ? 'var(--forest)' : '#fff';
 const KIND_COL = { Video: 'var(--terra)', Course: 'var(--green-2)', Reading: 'var(--navy)', Simulation: '#8A5A06', Data: 'var(--blue)' };
 const courseMins = c => c.lessons.reduce((s, l) => s + l.mins, 0);
@@ -3369,6 +3783,14 @@ async function landingPage() {
   return { html, bind: v => on(v, '[data-track]', 'click', (e, a) => { App._lt = a.dataset.track; }) };
 }
 
+// ---------- free external IT certificates ----------
+const extCerts = (ids = null, title = 'Free IT certificates from trusted providers', sub = 'Finished an AFPEN IT course? Take it further with these free programmes. Each one awards its own certificate or digital badge.') => {
+  const list = ids ? ids.map(k => EXTERNAL_CERTS.find(e => e.id === k)).filter(Boolean) : EXTERNAL_CERTS;
+  return `<div class="ext-head"><span class="kicker" style="color:var(--sky)">Go further</span><h2>${esc(title)}</h2><p class="small muted">${esc(sub)}</p></div>
+    <div class="ext-grid">${list.map(e => `<a class="ext" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer"><span class="tag">${esc(e.tag)}</span><b>${esc(e.name)}</b><span class="p">${esc(e.provider)} ↗</span><p>${esc(e.what)}</p></a>`).join('')}</div>
+    <p class="tiny muted" style="margin-top:10px">External sites run their own sign-up. Offers were checked in December 2026 and can change, so read the provider's terms before you enrol.</p>`;
+};
+
 // ---------- catalogue ----------
 function courseTop(c) {
   const t = trackById(c.track);
@@ -3384,6 +3806,7 @@ async function catalogPage() {
         <div class="row wrap" style="gap:14px"><span class="chip">${icon('list')}${c.lessons.length} lessons</span><span class="chip">${icon('clock')}${courseMins(c)} min</span><span class="chip">${icon('users')}${esc(c.level)}</span></div>
         <div class="cc-foot">${App.user ? `<div class="grow"><div class="progress"><div style="width:${s.pct}%"></div></div><div class="tiny muted" style="margin-top:5px">${s.complete ? 'Completed · certificate ready' : `${s.done} of ${s.total} lessons done`}</div></div>` : '<span class="grow small muted">Free · no account needed to read</span>'}
           <span class="btn sm ${s.complete ? 'gold' : 'primary'}">${s.complete ? 'Review' : s.done ? 'Continue' : 'Start'}</span></div></div></a>`; }).join('')}</div>
+    ${sel === 'all' || sel === 'it' ? extCerts() : ''}
     <p class="small muted" style="margin-top:18px">More courses will be added to each track over the semester.</p>`;
   const html = App.user ? inner : `<section class="sec" style="padding-top:44px"><div class="wrap"><div class="sec-head"><span class="kicker">Free courses</span><h2>Pick a track and start learning.</h2><p>Read any lesson for free. <a href="#/join">Create an account</a> to save progress and earn certificates.</p></div>${inner}</div></section>`;
   return { html, bind: v => on(v, '[data-t]', 'click', (e, b) => { App._lt = b.dataset.t; render(); }) };
@@ -3395,6 +3818,8 @@ async function coursePage(id) {
   const c = courseById(id); if (!c) throw new Error('Course not found');
   const t = trackById(c.track), prog = await myProgress(), s = courseStats(c, prog);
   const target = s.next || c.lessons[0];
+  const plan = (await myPlans()).find(p => p.course_id === c.id), rm = plan ? buildRoadmap(c, plan, prog) : null;
+  const ns = NEXT_STEPS[c.id];
   const inner = `
     <section class="course-hero" style="background:${TCOL[t.color]};color:${tInk(t.color)}"><div class="kente"></div><div class="chb">
       <a href="#/learn" class="small" style="color:inherit;opacity:.85">${icon('left', 'style="width:14px;height:14px;vertical-align:-2px"')} All courses</a>
@@ -3416,9 +3841,13 @@ async function coursePage(id) {
             <div class="progress" style="margin:12px 0 16px"><div style="width:${s.pct}%"></div></div>
             ${s.complete ? `<a class="btn gold" style="width:100%" href="#/certificate/${c.id}">${icon('award')}View your certificate</a>` : `<p class="small muted">Pass each lesson quiz (2 of 3 or better) to unlock your certificate.</p>`}`
           : `<p class="muted" style="margin-bottom:14px">Lessons are free to read. Sign in to save progress, track quiz scores and earn a certificate.</p><div class="row wrap"><a class="btn primary" href="#/join">Join free</a><a class="btn" href="#/signin">Sign in</a></div>`}</div></section>
+        ${App.user && App.user.status === 'active' ? `<section class="card"><div class="card-head"><h2 class="grow">Your roadmap</h2>${rm ? rmBadge(rm) : ''}</div><div class="card-body">
+          ${rm ? `${dots(rm)}<p class="small muted" style="margin-bottom:14px">${rm.next ? `Next: <b style="color:var(--ink)">${esc(rm.next.l.title)}</b> · ${esc(dueText(rm.next))}.` : 'Every lesson passed.'} ${rm.complete ? '' : `Planned finish ${esc(dayLabel(rm.status === 'behind' ? rm.proj : rm.finish))}.`}</p><a class="btn" style="width:100%" href="#/roadmap/${c.id}">${icon('route')}Open roadmap</a>`
+            : `<p class="small muted" style="margin-bottom:14px">Starting this course creates a week-by-week study plan with a due date for every lesson. You can also pick your pace first.</p><a class="btn" style="width:100%" href="#/roadmap/${c.id}">${icon('route')}Plan my pace</a>`}</div></section>` : ''}
         <section class="card"><div class="card-head"><h2>Certificate</h2></div><div class="card-body"><div class="row" style="gap:14px;align-items:flex-start"><div class="ic gold" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none">${icon('award', 'style="width:24px;height:24px"')}</div>
           <p class="small muted">Finish all ${c.lessons.length} lessons to download an AFPEN certificate of completion with your name and a certificate ID.</p></div></div></section>
-      </div></div>`;
+      </div></div>
+    ${c.track === 'it' && ns && ns.ext.length ? extCerts(ns.ext, 'After this course: free external certificates', 'These trusted providers award their own free certificates and build directly on what this course teaches.') : ''}`;
   return { html: App.user ? inner : `<div class="wrap" style="padding-top:28px;padding-bottom:56px">${inner}</div>` };
 }
 coursePage.meta = () => ({ title: 'Course', crumb: 'AFPEN Learn' });
@@ -3432,6 +3861,7 @@ function renderBlock(b) {
   if (k === 'eq') return `<div class="eq" role="math">${esc(a)}${c ? `<small>${esc(c)}</small>` : ''}</div>`;
   if (k === 'key') return `<div class="callout key"><span class="ic gold">${icon('sparkle')}</span><div><b class="h">Key idea</b>${fmt(a)}</div></div>`;
   if (k === 'gh') return `<div class="callout gh"><span class="ic green">${icon('flag')}</span><div><b class="h">Ghana connection</b>${fmt(a)}</div></div>`;
+  if (k === 'code') return `<figure class="codeblock"><pre><code>${esc(a)}</code></pre>${c ? `<figcaption class="cap">${icon('code')}${esc(c)}</figcaption>` : ''}</figure>`;
   if (k === 'tbl') return `<div class="table-wrap"><table class="ptable"><thead><tr>${a.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   return '';
 }
@@ -3440,6 +3870,8 @@ async function lessonPage(cid, lid) {
   const i = c.lessons.findIndex(l => l.id === lid); if (i < 0) throw new Error('Lesson not found');
   const l = c.lessons[i], t = trackById(c.track), prog = await myProgress(), mine = prog[lkey(cid, lid)];
   const prev = c.lessons[i - 1], next = c.lessons[i + 1];
+  const { plan, created } = await ensurePlan(c), rm = plan ? buildRoadmap(c, plan, prog) : null, rx = rm && rm.items[i];
+  const strip = rm ? `<a class="rm-strip" href="#/roadmap/${c.id}">${icon('route')}<span class="grow"><b style="color:var(--ink)">${created ? 'Your roadmap is ready' : 'Roadmap'}</b> · ${esc(rx ? dueText(rx) : '')}</span>${rmBadge(rm)}</a>` : '';
   const html = `<div class="${App.user ? '' : 'wrap'}" style="${App.user ? '' : 'padding-top:28px;padding-bottom:56px'}"><div class="lesson-layout">
     <aside class="toc" aria-label="Lessons in this course"><a href="#/course/${c.id}" style="color:var(--ink);font-weight:800">${icon('left', 'style="width:16px;height:16px"')}${esc(c.title)}</a><div class="divider"></div>
       ${c.lessons.map((x, k) => { const p = prog[lkey(cid, x.id)]; return `<a href="#/lesson/${c.id}/${x.id}" class="${x.id === lid ? 'on' : ''}" ${x.id === lid ? 'aria-current="page"' : ''}><span class="n ${p && p.passed ? 'done' : ''}">${p && p.passed ? icon('check') : k + 1}</span>${esc(x.title)}</a>`; }).join('')}</aside>
@@ -3448,7 +3880,7 @@ async function lessonPage(cid, lid) {
       <div class="kicker" style="margin-top:10px;color:${t.color === 'gold' ? 'var(--gold-2)' : TCOL[t.color]}">Lesson ${i + 1} of ${c.lessons.length} · ${l.mins} min read</div>
       <h1 style="font-size:clamp(24px,3vw,34px);margin:10px 0 22px;line-height:1.15">${esc(l.title)}</h1>
       ${mine && mine.passed ? `<div class="form-ok" style="display:flex;gap:8px;align-items:center">${icon('checkCircle', 'style="width:18px;height:18px"')}You passed this lesson's quiz (${mine.score}/${mine.total}).</div>` : ''}
-      <div class="prose">${l.body.map(renderBlock).join('')}</div>
+      ${strip}<div class="prose">${l.body.map(renderBlock).join('')}</div>
       <h2 style="font-family:var(--display);font-size:21px;margin:34px 0 14px">Worked problems</h2>
       ${l.examples.map((ex, k) => `<details class="example" ${k === 0 ? 'open' : ''}><summary><span class="ic gold">${icon('pen')}</span><span>${fmt(ex.q)}</span>${icon('right', 'class="chev" style="width:18px;height:18px"')}</summary>
         <div class="ex-steps"><ol>${ex.steps.map(s => `<li>${fmt(s)}</li>`).join('')}</ol><div class="ex-ans"><b style="color:var(--green-2)">Answer: </b>${fmt(ex.answer)}</div></div></details>`).join('')}
@@ -3462,6 +3894,7 @@ async function lessonPage(cid, lid) {
         ${next ? `<a class="btn primary" href="#/lesson/${c.id}/${next.id}">Next lesson${icon('right')}</a>` : `<a class="btn gold" href="#/course/${c.id}">Finish course${icon('right')}</a>`}</nav>
     </article></div></div>`;
   return { html, bind: v => {
+    if (created) toast('Roadmap created — see your study plan under My roadmap');
     const got = {};
     on(v, '.quiz-q .opt', 'click', async (e, b) => {
       const box = b.closest('.quiz-q'), k = Number(box.dataset.q), q = l.quiz[k];
@@ -3481,6 +3914,7 @@ async function lessonPage(cid, lid) {
             const prevBest = mine ? mine.score : -1;
             if (score > prevBest) await api.saveLessonProgress(c.id, l.id, score, total, passed);
             const after = courseStats(c, await myProgress());
+            if (passed && after.complete && plan && plan.status !== 'completed') api.savePlan(c.id, { status: 'completed' }).catch(() => {});
             if (passed && after.complete && !courseStats(c, prog).complete) { toast('Course complete — your certificate is ready!'); res.insertAdjacentHTML('beforeend', `<a class="btn gold" style="margin-top:12px" href="#/certificate/${c.id}">${icon('award')}View certificate</a>`); }
             else if (passed) toast('Progress saved');
           } catch (x) { toast('Could not save progress: ' + x.message, true); }
@@ -3567,6 +4001,228 @@ async function continueCard() {
 // ---------- routes ----------
 ROUTES.public = { '/': landingPage, '/learn': catalogPage, '/course/:id': coursePage, '/lesson/:c/:l': lessonPage };
 for (const r of ['student', 'examiner', 'admin']) Object.assign(ROUTES[r], { '/learn': catalogPage, '/course/:id': coursePage, '/lesson/:c/:l': lessonPage, '/certificate/:id': certificatePage });
+
+// =====================================================================
+// AFPEN Learn: personal roadmaps — one per course a student begins
+// =====================================================================
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const PACES = [
+  { id: 'relaxed', name: 'Relaxed', days: [2, 6], mins: 20 },
+  { id: 'steady', name: 'Steady', days: [1, 3, 5], mins: 30 },
+  { id: 'intensive', name: 'Intensive', days: [1, 2, 3, 4, 5], mins: 45 },
+];
+const SESSION_OPTS = [15, 20, 30, 45, 60, 90];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseYmd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const todayYmd = () => ymd(new Date());
+const dayLabel = s => parseYmd(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const lessonNeed = l => l.mins + 5 * l.examples.length + 5;          // reading + worked problems + quiz, in minutes
+const paceText = p => `${p.study_days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DOW[d]).join(' · ')} · ${p.session_mins} min`;
+const paceName = p => (PACES.find(x => x.mins === p.session_mins && x.days.join() === p.study_days.slice().sort().join()) || { name: 'Custom' }).name;
+
+// Spread lessons over study sessions: each study day gives `cap` minutes; a long lesson can span sessions.
+function schedule(lessons, start, days, cap) {
+  const set = new Set(days); let cur = null, left = 0;
+  const advance = () => { let d = cur ? addDays(cur, 1) : parseYmd(start); for (let i = 0; i < 7 && !set.has(d.getDay()); i++) d = addDays(d, 1); cur = d; left = cap; };
+  return lessons.map(l => { let n = lessonNeed(l); while (n > 0) { if (left <= 0) advance(); const t = Math.min(left, n); n -= t; left -= t; } return ymd(cur); });
+}
+
+function buildRoadmap(c, plan, prog) {
+  const today = todayYmd(), start = String(plan.start_date).slice(0, 10);
+  const items = c.lessons.map((l, i) => {
+    const p = prog[lkey(c.id, l.id)], passed = !!(p && p.passed);
+    const doneDay = passed && p.completed_at ? ymd(new Date(p.completed_at)) : null;
+    return { l, i, passed, doneDay, before: passed && doneDay && doneDay < start, score: p ? `${p.score}/${p.total}` : null, need: lessonNeed(l) };
+  });
+  // lessons passed before this plan started do not take a slot; everything else keeps the slot the plan gave it
+  const slotted = items.filter(x => !x.before), dues = schedule(slotted.map(x => x.l), start, plan.study_days, plan.session_mins);
+  slotted.forEach((x, k) => { x.due = dues[k]; });
+  const paused = plan.status === 'paused';
+  items.forEach(x => { x.state = x.passed ? 'done' : paused ? 'paused' : x.due < today ? 'late' : x.due === today ? 'today' : 'next'; });
+  const open = items.filter(x => !x.passed), complete = !open.length;
+  const finish = slotted.length ? slotted[slotted.length - 1].due : start;
+  const late = items.filter(x => x.state === 'late').length;
+  const proj = open.length ? schedule(open.map(x => x.l), today, plan.study_days, plan.session_mins).pop() : null;
+  const status = complete ? 'complete' : paused ? 'paused' : late ? 'behind' : items.some(x => x.passed && x.due && x.due > today) ? 'ahead' : 'ontrack';
+  const minsLeft = open.reduce((s, x) => s + x.need, 0);
+  return { c, plan, items, open, next: open[0] || null, complete, finish, late, proj, status, minsLeft, pct: Math.round((items.length - open.length) / items.length * 100), today };
+}
+
+const STATUS = {
+  complete: ['b-green', 'Completed'], paused: ['b-navy', 'Paused'], behind: ['b-red', 'Behind schedule'],
+  ahead: ['b-blue', 'Ahead of schedule'], ontrack: ['b-green', 'On track'],
+};
+const rmBadge = r => `<span class="badge ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span>`;
+const dueText = x => x.state === 'done' ? `Passed ${x.doneDay ? dayLabel(x.doneDay) : ''}` : x.state === 'today' ? 'Due today' : x.state === 'late' ? `Was due ${dayLabel(x.due)}` : x.state === 'paused' ? 'Paused' : `Due ${dayLabel(x.due)}`;
+
+async function myPlans() { if (!App.user || App.user.status !== 'active') return []; try { return await api.listPlans(); } catch (e) { return []; } }
+// Called when a student opens a lesson: the first time in a course, a roadmap is created at a steady pace.
+async function ensurePlan(c) {
+  if (!App.user || App.user.status !== 'active') return { plan: null, created: false };
+  const plans = await myPlans(), have = plans.find(p => p.course_id === c.id);
+  if (have) return { plan: have, created: false };
+  try { const p = PACES[1]; return { plan: await api.savePlan(c.id, { start_date: todayYmd(), study_days: p.days, session_mins: p.mins, status: 'active' }), created: true }; }
+  catch (e) { return { plan: null, created: false }; }
+}
+
+// ---------- pace editor ----------
+function paceModal(c, plan, onSaved) {
+  let days = plan ? plan.study_days.slice() : PACES[1].days.slice(), mins = plan ? plan.session_mins : PACES[1].mins;
+  const body = `<p class="small muted" style="margin-bottom:14px">Choose how often you can study. Your remaining lessons are spread across your study days${plan ? ', starting from today' : ''}.</p>
+    <div class="pace-opts" role="radiogroup" aria-label="Pace">${PACES.map(p => `<button type="button" class="pace" data-pace="${p.id}" role="radio"><b>${p.name}</b><span>${p.days.length} day${p.days.length > 1 ? 's' : ''} a week · ${p.mins} min</span></button>`).join('')}</div>
+    <div class="field" style="margin-top:16px"><label>Study days</label><div class="daychips" role="group" aria-label="Study days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chipbtn" data-day="${d}" aria-pressed="false">${DOW[d]}</button>`).join('')}</div></div>
+    <div class="field"><label for="pm">Minutes per session</label><select id="pm">${SESSION_OPTS.map(m => `<option value="${m}">${m} minutes</option>`).join('')}</select></div>
+    <div class="callout key" id="pv" style="margin-top:6px"></div><div id="perr"></div>`;
+  const m = openModal({ title: plan ? 'Change your pace' : 'Plan your pace', body, foot: `<button class="btn" data-x>Cancel</button><button class="btn primary" data-save>${icon('route')}${plan ? 'Save and re-plan' : 'Create my roadmap'}</button>` });
+  const el = m.el, prog = App._progCache || {};
+  const paint = () => {
+    $$('[data-day]', el).forEach(b => { const onn = days.includes(Number(b.dataset.day)); b.classList.toggle('on', onn); b.setAttribute('aria-pressed', String(onn)); });
+    $$('[data-pace]', el).forEach(b => { const p = PACES.find(x => x.id === b.dataset.pace), onn = p.mins === mins && p.days.slice().sort().join() === days.slice().sort().join(); b.classList.toggle('on', onn); b.setAttribute('aria-checked', String(onn)); });
+    $('#pm', el).value = String(mins);
+    const open = c.lessons.filter(l => !(prog[lkey(c.id, l.id)] && prog[lkey(c.id, l.id)].passed));
+    $('#pv', el).innerHTML = !days.length ? '<div>Pick at least one study day.</div>' : !open.length ? '<div>You have already passed every lesson in this course.</div>'
+      : `<span class="ic gold">${icon('calendar')}</span><div><b class="h">Finish by ${esc(dayLabel(schedule(open, todayYmd(), days, mins).pop()))}</b>${open.length} lesson${open.length > 1 ? 's' : ''} left · about ${open.reduce((s, l) => s + lessonNeed(l), 0)} minutes of study</div>`;
+  };
+  on(el, '[data-day]', 'click', (e, b) => { const d = Number(b.dataset.day); days = days.includes(d) ? days.filter(x => x !== d) : [...days, d]; paint(); });
+  on(el, '[data-pace]', 'click', (e, b) => { const p = PACES.find(x => x.id === b.dataset.pace); days = p.days.slice(); mins = p.mins; paint(); });
+  $('#pm', el).onchange = e => { mins = Number(e.target.value); paint(); };
+  $('[data-x]', el).onclick = () => m.close();
+  $('[data-save]', el).onclick = e => {
+    if (!days.length) { $('#perr', el).innerHTML = '<div class="form-err">Pick at least one study day.</div>'; return; }
+    busy(e.currentTarget, async () => {
+      try { await api.savePlan(c.id, { start_date: todayYmd(), study_days: days.slice().sort(), session_mins: mins, status: 'active' }); m.close(); toast(plan ? 'Roadmap re-planned' : 'Roadmap created'); onSaved && onSaved(); }
+      catch (x) { $('#perr', el).innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
+    });
+  };
+  paint();
+}
+
+// ---------- small pieces reused on other pages ----------
+const dots = r => `<div class="rm-dots" aria-hidden="true">${r.items.map(x => `<i class="${x.state}"></i>`).join('')}</div>`;
+function nextUp(rs, limit = 4) {
+  const endOfWeek = ymd(addDays(new Date(), (7 - new Date().getDay()) % 7));
+  return rs.filter(r => r.plan.status === 'active' && r.next).flatMap(r => r.open.filter(x => x.due && x.due <= endOfWeek).map(x => ({ r, x })))
+    .sort((a, b) => a.x.due.localeCompare(b.x.due)).slice(0, limit);
+}
+const dueRow = ({ r, x }) => { const d = parseYmd(x.due); return `<a class="li rm-due" href="#/lesson/${r.c.id}/${x.l.id}">
+  <div class="date-tile ${x.state === 'late' ? 'late' : ''}"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB', { month: 'short' })}</span></div>
+  <div class="grow"><div class="t">${esc(x.l.title)}</div><div class="s">${esc(r.c.title)} · ${x.need} min</div></div>
+  <span class="badge ${x.state === 'late' ? 'b-red' : x.state === 'today' ? 'b-amber' : 'b-blue'} plain">${x.state === 'late' ? 'Late' : x.state === 'today' ? 'Today' : esc(DOW[d.getDay()])}</span></a>`; };
+
+async function loadRoadmaps() {
+  const [plans, prog] = await Promise.all([myPlans(), myProgress()]);
+  App._progCache = prog;
+  return { prog, rs: plans.map(p => ({ p, c: courseById(p.course_id) })).filter(x => x.c).map(x => buildRoadmap(x.c, x.p, prog)) };
+}
+
+// dashboard card
+async function roadmapCard() {
+  const { rs } = await loadRoadmaps();
+  const due = nextUp(rs, 3), active = rs.filter(r => !r.complete);
+  return `<section class="card"><div class="card-head"><div class="grow"><h2>My roadmap</h2><div class="small muted">${active.length ? `${active.length} course${active.length > 1 ? 's' : ''} in progress` : 'Start a course to get a study plan'}</div></div><a class="small" href="#/roadmap">Open</a></div>
+    <div class="card-body">${due.length ? `<div class="list">${due.map(dueRow).join('')}</div>` : active.length ? `<p class="small muted">Nothing due this week — you're ahead. Keep going!</p>` : `<p class="small muted">When you start any course, AFPEN builds you a week-by-week roadmap with due dates up to your certificate.</p><a class="btn sm primary" style="margin-top:10px" href="#/learn">${icon('book')}Browse courses</a>`}</div></section>`;
+}
+
+// ---------- My roadmap (all courses) ----------
+async function roadmapsPage() {
+  const { rs } = await loadRoadmaps();
+  const due = nextUp(rs, 8), active = rs.filter(r => !r.complete), done = rs.filter(r => r.complete);
+  const card = r => { const t = trackById(r.c.track); return `<a class="course-card" href="#/roadmap/${r.c.id}">${courseTop(r.c)}<div class="cc-body">
+      <div class="row wrap" style="gap:8px">${rmBadge(r)}<span class="chip">${icon('calendar')}${r.complete ? 'Certificate earned' : `Finish ${esc(dayLabel(r.status === 'behind' ? r.proj : r.finish))}`}</span></div>
+      ${dots(r)}
+      <div class="small muted">${r.next ? `Next: <b style="color:var(--ink)">${esc(r.next.l.title)}</b> · ${esc(dueText(r.next))}` : 'All lessons passed'}</div>
+      <div class="cc-foot"><div class="grow"><div class="progress"><div style="width:${r.pct}%"></div></div><div class="tiny muted" style="margin-top:5px">${r.pct}% · ${esc(paceText(r.plan))}</div></div><span class="btn sm ${r.complete ? 'gold' : 'primary'}">View</span></div></div></a>`; };
+  const html = `${heroBanner({ title: 'My roadmap', sub: 'A personal, week-by-week plan for every course you begin — from your first lesson to your certificate.',
+      pills: [['route', `${active.length} in progress`], ['calendar', `${due.length} due this week`], ['award', `${done.length} completed`]],
+      actions: `<a class="btn gold" href="#/learn">${icon('book')}Find a course</a>` })}
+    ${rs.length ? `<div class="grid g-main" style="margin-top:20px"><div class="stack">
+        ${active.length ? `<section><h2 class="sec-title">In progress</h2><div class="courses">${active.map(card).join('')}</div></section>` : ''}
+        ${done.length ? `<section><h2 class="sec-title">Completed</h2><div class="courses">${done.map(card).join('')}</div></section>` : ''}
+      </div><div class="stack">
+        <section class="card"><div class="card-head"><div class="grow"><h2>This week</h2><div class="small muted">Lessons due by Sunday across your courses</div></div></div>
+          <div class="card-body">${due.length ? `<div class="list">${due.map(dueRow).join('')}</div>` : empty('checkCircle', 'Nothing due this week', 'You are up to date.')}</div></section>
+        ${howItWorks()}
+      </div></div>`
+    : `<section class="card card-pad" style="margin-top:20px">${empty('route', 'No roadmaps yet', 'Open any course and start its first lesson — your roadmap is created automatically. You can change your pace at any time.')}<div style="text-align:center"><a class="btn primary" href="#/learn">${icon('book')}Browse courses</a></div></section>`}`;
+  return { html };
+}
+roadmapsPage.meta = () => ({ title: 'My roadmap', crumb: 'AFPEN Learn' });
+
+const howItWorks = () => `<section class="card"><div class="card-head"><h2>How roadmaps work</h2></div><div class="card-body small muted rm-how">
+  <p>${icon('play')}<span>Start a course and a roadmap is made at a <b>steady</b> pace (Mon · Wed · Fri, 30 minutes). Change it any time.</span></p>
+  <p>${icon('calendar')}<span>Each lesson gets a due date based on its reading time, worked problems and quiz.</span></p>
+  <p>${icon('checkCircle')}<span>Passing a lesson quiz ticks it off. Fall behind and you can re-plan from today in one tap.</span></p>
+  <p>${icon('award')}<span>The last step is your AFPEN certificate — then a suggested next course or free external certificate.</span></p></div></section>`;
+
+// ---------- one course's roadmap ----------
+async function roadmapPage(id) {
+  const c = courseById(id); if (!c) throw new Error('Course not found');
+  const t = trackById(c.track), plans = await myPlans(), prog = await myProgress(); App._progCache = prog;
+  const plan = plans.find(p => p.course_id === c.id);
+  if (!plan) {
+    const s = courseStats(c, prog);
+    return { html: `<section class="card card-pad rm-start">${courseTop(c)}<div style="padding:22px 4px 4px"><h2>Plan your way through ${esc(c.title)}</h2>
+      <p class="muted" style="margin:8px 0 16px">${c.lessons.length} lessons · about ${c.lessons.reduce((n, l) => n + lessonNeed(l), 0)} minutes of study${s.done ? ` · ${s.done} already passed` : ''}. Pick a pace and we'll give every lesson a due date, ending with your certificate.</p>
+      <div class="row wrap"><button class="btn primary lg" data-plan>${icon('route')}Plan my pace</button><a class="btn lg" href="#/course/${c.id}">Back to course</a></div></div></section>`,
+      bind: v => { $('[data-plan]', v).onclick = () => paceModal(c, null, () => render()); } };
+  }
+  const r = buildRoadmap(c, plan, prog), ns = NEXT_STEPS[c.id] || { ext: [] };
+  // group the timeline into calendar weeks (Mon–Sun)
+  const weekOf = s => { const d = parseYmd(s); return ymd(addDays(d, -((d.getDay() + 6) % 7))); };
+  const firstWeek = weekOf(String(plan.start_date)), weeks = new Map(r.items.some(x => x.before) ? [['before', []]] : []);
+  for (const x of r.items) { const k = x.before ? 'before' : weekOf(x.due); if (!weeks.has(k)) weeks.set(k, []); weeks.get(k).push(x); }
+  const weekTitle = k => { if (k === 'before') return ['Already passed', 'Before this roadmap started']; const n = Math.round((parseYmd(k) - parseYmd(firstWeek)) / 6048e5) + 1, end = addDays(parseYmd(k), 6);
+    const thisWeek = k === weekOf(r.today);
+    return [`Week ${n}${thisWeek ? ' · this week' : ''}`, `${parseYmd(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`]; };
+  const node = x => `<li class="rm-step ${x.state}${r.next === x ? ' current' : ''}"><span class="rm-node">${x.state === 'done' ? icon('check') : x.state === 'late' ? '!' : x.i + 1}</span>
+      <a class="rm-card" href="#/lesson/${c.id}/${x.l.id}"><div class="grow"><div class="rm-when">${esc(dueText(x))}${x.state === 'done' && x.due && x.doneDay < x.due ? ' · early' : ''}</div><b>${esc(x.l.title)}</b>
+        <div class="small muted">${x.l.mins} min read · ${x.l.examples.length} worked problem${x.l.examples.length > 1 ? 's' : ''} · quiz${x.score ? ` · best ${x.score}` : ''}</div></div>
+        ${r.next === x ? `<span class="btn sm primary">${x.score ? 'Retry' : 'Start'}</span>` : icon('right', 'style="width:16px;color:var(--faint);flex:none"')}</a></li>`;
+  const ext = (ns.ext || []).map(k => EXTERNAL_CERTS.find(e => e.id === k)).filter(Boolean), nextCourse = ns.course && courseById(ns.course);
+  const timeline = `<ol class="rm-line">
+      <li class="rm-step done start"><span class="rm-node">${icon('flag')}</span><div class="rm-card plain"><div class="grow"><div class="rm-when">${esc(dayLabel(plan.start_date))}</div><b>Roadmap started</b><div class="small muted">${esc(paceName(plan))} pace · ${esc(paceText(plan))}</div></div></div></li>
+      ${[...weeks.entries()].map(([k, xs]) => { const [a, b] = weekTitle(k); return `<li class="rm-week"><b>${esc(a)}</b><span>${esc(b)}</span></li>${xs.map(node).join('')}`; }).join('')}
+      <li class="rm-step rm-cert ${r.complete ? 'done' : ''}"><span class="rm-node">${icon('award')}</span><div class="rm-card plain gold"><div class="grow"><div class="rm-when">${r.complete ? 'Unlocked' : `Target ${esc(dayLabel(r.finish))}`}</div><b>Earn your AFPEN certificate</b><div class="small muted">Pass every lesson quiz to download it with your name and certificate ID.</div></div>
+        ${r.complete ? `<a class="btn sm gold" href="#/certificate/${c.id}">${icon('award')}View</a>` : ''}</div></li>
+      <li class="rm-step nextstep"><span class="rm-node">${icon('sparkle')}</span><div class="rm-card plain"><div class="grow"><div class="rm-when">After your certificate</div><b>Your next step</b>
+        ${ext.length ? `<div class="small muted" style="margin:4px 0 8px">Earn a free certificate from a trusted provider:</div><div class="ext-mini">${ext.map(e => `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(e.name)}</b><span>${esc(e.provider)} ↗</span></a>`).join('')}</div>` : ''}
+        ${nextCourse ? `<div class="small muted" style="margin-top:8px">Or continue on AFPEN Learn: <a href="#/course/${nextCourse.id}"><b>${esc(nextCourse.title)}</b></a></div>` : ''}</div></div></li>
+    </ol>`;
+  const alertBox = r.status === 'behind' ? `<div class="callout rm-alert"><span class="ic terra">${icon('alert')}</span><div class="grow"><b class="h">You're ${r.late} lesson${r.late > 1 ? 's' : ''} behind</b>No stress — re-plan from today and your new finish date will be <b>${esc(dayLabel(r.proj))}</b>.</div><button class="btn sm primary" data-replan>${icon('refresh')}Re-plan from today</button></div>`
+    : r.status === 'paused' ? `<div class="callout key"><span class="ic gold">${icon('clock')}</span><div class="grow"><b class="h">Roadmap paused</b>Due dates are on hold. Resume to re-plan your remaining lessons from today.</div><button class="btn sm primary" data-resume>${icon('play')}Resume</button></div>` : '';
+  const html = `<section class="course-hero rm-hero" style="background:${TCOL[t.color]};color:${tInk(t.color)}"><div class="kente"></div><div class="chb">
+      <a href="#/roadmap" class="small" style="color:inherit;opacity:.85">${icon('left', 'style="width:14px;height:14px;vertical-align:-2px"')} My roadmap</a>
+      <div class="kicker" style="color:inherit;opacity:.85;margin-top:14px">Roadmap · ${esc(t.name)}</div><h1>${esc(c.title)}</h1>
+      <div class="row wrap" style="gap:8px;margin-top:6px">${rmBadge(r)}<span class="chip" style="color:inherit">${icon('calendar')}${r.complete ? 'Completed' : `Finish ${esc(dayLabel(r.status === 'behind' ? r.proj : r.finish))}`}</span><span class="chip" style="color:inherit">${icon('clock')}${esc(paceText(plan))}</span></div>
+      <div class="row wrap" style="margin-top:18px;gap:10px">${r.next ? `<a class="btn ${t.color === 'gold' ? 'navy' : 'gold'} lg" href="#/lesson/${c.id}/${r.next.l.id}">${icon('play')}${r.items.some(x => x.passed) ? 'Continue' : 'Start'}: ${esc(r.next.l.title)}</a>` : `<a class="btn gold lg" href="#/certificate/${c.id}">${icon('award')}View certificate</a>`}
+        <button class="btn light" data-pace>${icon('settings')}Change pace</button></div></div></section>
+    ${alertBox}
+    <div class="grid g-main" style="margin-top:20px">
+      <section class="card"><div class="card-head"><div class="grow"><h2>Your plan</h2><div class="small muted">Week by week, from start to certificate</div></div></div><div class="card-body">${timeline}</div></section>
+      <div class="stack">
+        <section class="card"><div class="card-head"><h2>Progress</h2></div><div class="card-body">
+          <div class="row"><b style="font-family:var(--display);font-size:28px;color:var(--ink)">${r.pct}%</b><span class="muted small">${r.items.length - r.open.length} of ${r.items.length} lessons passed</span></div>
+          <div class="progress" style="margin:12px 0 14px"><div style="width:${r.pct}%"></div></div>
+          <div class="kv"><span>Study time left</span><b>${r.minsLeft ? `${r.minsLeft} min` : '—'}</b><span>Sessions a week</span><b>${plan.study_days.length} × ${plan.session_mins} min</b><span>Started</span><b>${esc(dayLabel(plan.start_date))}</b><span>${r.complete ? 'Status' : 'Planned finish'}</span><b>${r.complete ? 'Certificate earned' : esc(dayLabel(r.finish))}</b></div>
+          <div class="row wrap" style="margin-top:16px;gap:8px">${!r.complete && plan.status === 'active' ? `<button class="btn sm" data-pause>${icon('clock')}Pause</button>` : ''}<button class="btn sm danger-ghost" data-remove>${icon('trash')}Remove roadmap</button></div></div></section>
+        ${howItWorks()}
+      </div></div>`;
+  return { html, bind: v => {
+    const replan = (patch, msg) => api.savePlan(c.id, { start_date: todayYmd(), status: 'active', ...patch }).then(() => { toast(msg); render(); }).catch(x => toast(x.message, true));
+    $('[data-pace]', v).onclick = () => paceModal(c, plan, () => render());
+    const rp = $('[data-replan]', v); if (rp) rp.onclick = e => busy(e.currentTarget, () => replan({}, 'Roadmap re-planned from today'));
+    const rs = $('[data-resume]', v); if (rs) rs.onclick = e => busy(e.currentTarget, () => replan({}, 'Roadmap resumed'));
+    const pa = $('[data-pause]', v); if (pa) pa.onclick = e => busy(e.currentTarget, () => api.savePlan(c.id, { status: 'paused' }).then(() => { toast('Roadmap paused'); render(); }).catch(x => toast(x.message, true)));
+    $('[data-remove]', v).onclick = async () => {
+      if (!await confirmDialog('Your lesson scores and certificates are kept. Only the study schedule for this course is removed.', { ok: 'Remove roadmap', danger: true, title: 'Remove this roadmap?' })) return;
+      try { await api.deletePlan(c.id); toast('Roadmap removed'); location.hash = '#/roadmap'; } catch (x) { toast(x.message, true); }
+    };
+  } };
+}
+roadmapPage.meta = () => ({ title: 'Roadmap', crumb: 'AFPEN Learn' });
+
+for (const r of ['student', 'examiner', 'admin']) Object.assign(ROUTES[r], { '/roadmap': roadmapsPage, '/roadmap/:id': roadmapPage });
 
 boot();
 </script>
