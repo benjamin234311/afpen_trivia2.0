@@ -11,7 +11,7 @@ create extension if not exists pgcrypto;
 -- ---------------------------------------------------------------------
 create table public.app_settings (
   id             int primary key default 1 check (id = 1),
-  platform_name  text    not null default 'AFPEN Trivia',
+  platform_name  text    not null default 'AFPEN Learn & Trivia',
   allow_signups  boolean not null default true,
   grace_seconds  int     not null default 30 check (grace_seconds between 0 and 600),
   levels         text[]  not null default array['100','200','300','400']
@@ -459,7 +459,10 @@ end $$;
 
 revoke execute on function public.start_attempt(uuid), public.save_progress(uuid, jsonb),
   public.submit_attempt(uuid, jsonb), public.mark_attempt(uuid, jsonb), public.my_results(),
-  public.attempt_review(uuid), public.close_expired_attempts() from anon;
+  public.attempt_review(uuid), public.close_expired_attempts() from public, anon;
+grant execute on function public.start_attempt(uuid), public.save_progress(uuid, jsonb),
+  public.submit_attempt(uuid, jsonb), public.mark_attempt(uuid, jsonb), public.my_results(),
+  public.attempt_review(uuid), public.close_expired_attempts() to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 8. Audit triggers
