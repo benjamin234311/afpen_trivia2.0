@@ -696,3 +696,66 @@ create policy plan_update on public.learning_plans for update
 create policy plan_delete on public.learning_plans for delete
   using (user_id = auth.uid());
 grant select, insert, update, delete on public.learning_plans to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Trivia improvements: topics/difficulty, explanations, option shuffling,
+-- automatic answer review after closing
+-- ---------------------------------------------------------------------
+alter table public.questions
+  add column if not exists topic text not null default '' check (char_length(topic) <= 40),
+  add column if not exists difficulty text not null default 'medium' check (difficulty in ('easy','medium','hard'));
+-- explanations live with the answer key so students can't read them before results are visible
+alter table public.question_keys
+  add column if not exists explanation text not null default '' check (char_length(explanation) <= 1000);
+-- existing assessments keep manual release; new ones default to automatic review after closing
+alter table public.assessments
+  add column if not exists shuffle_options boolean not null default true,
+  add column if not exists auto_release boolean not null default false;
+alter table public.assessments alter column auto_release set default true;
+alter table public.assessments alter column shuffle_questions set default true;
+create index if not exists questions_topic_idx on public.questions (topic);
+
+create or replace function public.results_visible(a public.assessments, t public.attempts) returns boolean
+language sql stable set search_path = public as $$
+  select coalesce(a.results_released, false)
+      or (coalesce(a.auto_release, false) and a.closes_at is not null and a.closes_at <= now()
+          and t.status in ('submitted','marked'))
+$$;
+revoke execute on function public.results_visible(public.assessments, public.attempts) from public, anon;
+
+create or replace function public.my_results()
+returns table (attempt_id uuid, assessment_id uuid, title text, category text, started_at timestamptz,
+               submitted_at timestamptz, status text, released boolean, score numeric, max_score numeric)
+language sql stable security definer set search_path = public as $$
+  select t.id, a.id, a.title, a.category, t.started_at, t.submitted_at, t.status, public.results_visible(a, t),
+         case when public.results_visible(a, t) then m.score end,
+         case when public.results_visible(a, t) then m.max_score end
+  from attempts t
+  join assessments a on a.id = t.assessment_id
+  left join attempt_marks m on m.attempt_id = t.id
+  where t.student_id = auth.uid()
+  order by coalesce(t.submitted_at, t.started_at) desc
+$$;
+
+create or replace function public.attempt_review(p_attempt uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare t attempts; a assessments; out jsonb;
+begin
+  select * into t from attempts where id = p_attempt;
+  if t.id is null then raise exception 'Not found'; end if;
+  select * into a from assessments where id = t.assessment_id;
+  if not (public.is_staff() or (t.student_id = auth.uid() and public.results_visible(a, t))) then
+    raise exception 'Results have not been released';
+  end if;
+  select jsonb_agg(jsonb_build_object(
+      'id', q.id, 'kind', q.kind, 'prompt', q.prompt, 'options', q.options, 'points', q.points,
+      'given', t.answers -> q.id::text, 'key', k.answer, 'explanation', coalesce(k.explanation, ''),
+      'awarded', coalesce((m.per_question ->> q.id::text)::numeric, 0)
+    ) order by q.position)
+  into out
+  from questions q
+  left join question_keys k on k.question_id = q.id
+  left join attempt_marks m on m.attempt_id = t.id
+  where q.assessment_id = t.assessment_id;
+  return coalesce(out, '[]'::jsonb);
+end $$;

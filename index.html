@@ -565,6 +565,28 @@ a.rm-card:hover{border-color:#C9D3C6;box-shadow:var(--shadow);text-decoration:no
 .rm-hero .btn{max-width:100%;white-space:normal;text-align:left;height:auto;min-height:44px}
 @media (max-width:760px){.pace-opts{grid-template-columns:1fr}.rm-week{margin-left:50px;flex-wrap:wrap;gap:2px 8px}.rm-line::before{left:17px}.rm-card{padding:10px 12px}.rm-card .btn{display:none}}
 
+
+/* ---------- trivia: explanations, streaks, badges ---------- */
+.review-q .why{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--sky-soft);color:var(--text);font-size:13.5px}
+.review-q .why svg{width:15px;height:15px;flex:none;color:var(--sky);margin-top:2px}
+.flame{position:relative;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--bg);color:var(--faint);flex:none}
+.flame svg{width:34px;height:34px}
+.flame b{position:absolute;bottom:4px;right:6px;font-family:var(--display);font-size:15px;color:var(--ink)}
+.flame.lit{background:linear-gradient(160deg,#FFE7B0,#FBC9A6);color:var(--terra)}
+.flame.lit svg{animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.06) rotate(-2deg)}}
+.bdg-row{display:flex;gap:6px;align-items:center;margin-top:14px}
+.bi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff}
+.bi svg{width:18px;height:18px}
+.bi.green{background:var(--green)}.bi.gold{background:var(--gold);color:var(--forest)}.bi.terra{background:var(--terra)}.bi.navy{background:var(--navy)}.bi.blue{background:var(--sky)}
+.bdg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bdg{display:flex;flex-direction:column;gap:4px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.bdg b{color:var(--ink);font-size:14px;margin-top:4px}
+.bdg:not(.have){background:var(--bg)}.bdg:not(.have) .bi{background:var(--line);color:var(--faint)}
+.bdg.have{border-color:#F3D88E;background:#FFFBF0}
+.progress.sm{height:5px;width:100%;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.flame.lit svg{animation:none}}
+
 @media (max-width:1180px){
   .g-main{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -738,6 +760,11 @@ const ICONS = {
   refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
   route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
   code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  flame:'<path d="M12 22c4.4 0 7-2.9 7-6.8 0-3.4-2.2-5.6-3.6-7.3-.4 1.6-1.3 2.8-2.6 3.3.4-3.2-1-6.3-3.8-8.2.3 2.9-1.3 4.9-2.8 6.6C4.9 11.2 5 12.8 5 15.2 5 19.1 7.6 22 12 22Z"/>',
+  medal:'<circle cx="12" cy="15" r="6"/><path d="m8.5 10.2-3-7.2h4l2.5 5M15.5 10.2l3-7.2h-4L12 8M12 12.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -1525,12 +1552,13 @@ const DemoAPI = (() => {
       const a = { id: uid(), title: s.title, category: s.category, level: s.level,
         description: s.description || 'Weekly AFPEN trivia — answer every question before the timer runs out.',
         duration_min: s.active ? 12 : 10, opens_at: iso(opens), closes_at: iso(closes),
-        published: !s.draft, results_released: !!s.released, shuffle_questions: false,
+        published: !s.draft, results_released: !!s.released, shuffle_questions: false, shuffle_options: true, auto_release: false,
         created_by: exam.id, created_at: iso(opens - 3 * D) };
       assessments.push(a);
       s.qs.forEach((q, qi) => {
         const row = { id: uid(), assessment_id: a.id, position: qi + 1, kind: q.kind, prompt: q.prompt,
-          options: q.options.slice(), points: q.points, created_at: a.created_at };
+          options: q.options.slice(), points: q.points, created_at: a.created_at,
+          topic: s.category || '', difficulty: q.points > 1 ? 'hard' : 'medium', explanation: q.why || '' };
         if (q.kind === 'mcq') {
           // shuffle options so the right answer isn't always first
           const order = row.options.map((o, i) => [r(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
@@ -1633,6 +1661,8 @@ const DemoAPI = (() => {
     const end = new Date(t.started_at).getTime() + a.duration_min * 60e3;
     return a.closes_at ? Math.min(end, new Date(a.closes_at).getTime()) : end;
   };
+  // scores and answers show once released by an examiner, or automatically after closing (unless awaiting marking)
+  const resultsVisible = (a, t) => !!a.results_released || (!!a.auto_release && !!a.closes_at && new Date(a.closes_at) <= new Date() && ['submitted', 'marked'].includes(t.status));
   const norm = s => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 
   function gradeRaw(t, qs) {
@@ -1757,7 +1787,7 @@ const DemoAPI = (() => {
         Object.assign(a, p);
       } else {
         a = { id: uid(), title: '', category: 'General', description: '', level: 'All', duration_min: 15, opens_at: null, closes_at: null,
-          published: false, results_released: false, shuffle_questions: false, created_by: S.session, created_at: new Date().toISOString(), ...p };
+          published: false, results_released: false, shuffle_questions: true, shuffle_options: true, auto_release: true, created_by: S.session, created_at: new Date().toISOString(), ...p };
         S.assessments.push(a); audit('assessment.created', a.title);
       }
       if (a.opens_at && a.closes_at && new Date(a.closes_at) <= new Date(a.opens_at)) throw new Error('Closing time must be after opening time');
@@ -1782,7 +1812,7 @@ const DemoAPI = (() => {
         withKeys = false;
       }
       const qs = S.questions.filter(q => q.assessment_id === aid).sort((x, y) => x.position - y.position);
-      return clone(qs.map(q => { const { key, ...rest } = q; return withKeys ? { ...rest, key } : rest; }));
+      return clone(qs.map(q => { const { key, explanation, ...rest } = q; return withKeys ? { ...rest, key, explanation: explanation || '' } : rest; }));
     },
     async listAllQuestions() {
       await wait(); if (!isStaff()) deny();
@@ -1849,7 +1879,7 @@ const DemoAPI = (() => {
       return clone(S.attempts.filter(t => t.student_id === u.id).map(t => {
         const a = S.assessments.find(x => x.id === t.assessment_id) || {};
         const m = S.marks.find(x => x.attempt_id === t.id);
-        const rel = !!a.results_released;
+        const rel = resultsVisible(a, t);
         return { attempt_id: t.id, assessment_id: a.id, title: a.title, category: a.category, started_at: t.started_at, submitted_at: t.submitted_at,
           status: t.status, released: rel, score: rel && m ? m.score : null, max_score: rel && m ? m.max_score : null };
       }).sort((x, y) => new Date(y.submitted_at || y.started_at) - new Date(x.submitted_at || x.started_at)));
@@ -1857,10 +1887,10 @@ const DemoAPI = (() => {
     async attemptReview(id) {
       await wait(); const t = S.attempts.find(x => x.id === id); if (!t) throw new Error('Not found');
       const a = S.assessments.find(x => x.id === t.assessment_id);
-      if (!(isStaff() || (t.student_id === S.session && a.results_released))) throw new Error('Results have not been released');
+      if (!(isStaff() || (t.student_id === S.session && resultsVisible(a, t)))) throw new Error('Results have not been released');
       const m = S.marks.find(x => x.attempt_id === t.id) || { per_question: {} };
       return clone(S.questions.filter(q => q.assessment_id === a.id).sort((x, y) => x.position - y.position)
-        .map(q => ({ id: q.id, kind: q.kind, prompt: q.prompt, options: q.options, points: q.points, given: t.answers[q.id], key: q.key, awarded: m.per_question[q.id] || 0 })));
+        .map(q => ({ id: q.id, kind: q.kind, prompt: q.prompt, options: q.options, points: q.points, given: t.answers[q.id], key: q.key, explanation: q.explanation || '', awarded: m.per_question[q.id] || 0 })));
     },
     async listAttempts(aid) {
       await wait(); if (!isStaff()) deny();
@@ -2048,16 +2078,16 @@ const LiveAPI = (cfg) => {
     },
     async deleteAssessment(id) { ok(await sb.from('assessments').delete().eq('id', id)); },
     async listQuestions(aid, { withKeys = false } = {}) {
-      const sel = withKeys ? '*, question_keys(answer)' : '*';
+      const sel = withKeys ? '*, question_keys(answer, explanation)' : '*';
       const d = ok(await sb.from('questions').select(sel).eq('assessment_id', aid).order('position'));
-      return d.map(q => { const { question_keys, ...rest } = q; if (withKeys) rest.key = (one(question_keys) || {}).answer || null; return rest; });
+      return d.map(q => { const { question_keys, ...rest } = q; if (withKeys) { const k = one(question_keys) || {}; rest.key = k.answer || null; rest.explanation = k.explanation || ''; } return rest; });
     },
     async listAllQuestions() {
-      const d = ok(await sb.from('questions').select('*, question_keys(answer), assessments(title)').order('created_at', { ascending: false }));
-      return d.map(q => { const { question_keys, assessments, ...rest } = q; return { ...rest, key: (one(question_keys) || {}).answer || null, assessment_title: (one(assessments) || {}).title }; });
+      const d = ok(await sb.from('questions').select('*, question_keys(answer, explanation), assessments(title)').order('created_at', { ascending: false }));
+      return d.map(q => { const { question_keys, assessments, ...rest } = q; const k = one(question_keys) || {}; return { ...rest, key: k.answer || null, explanation: k.explanation || '', assessment_title: (one(assessments) || {}).title }; });
     },
     async saveQuestion(p) {
-      const { key, id, ...row } = p;
+      const { key, id, explanation, ...row } = p;
       let q;
       if (id) q = ok(await sb.from('questions').update(row).eq('id', id).select().single());
       else {
@@ -2067,8 +2097,8 @@ const LiveAPI = (cfg) => {
         }
         q = ok(await sb.from('questions').insert(row).select().single());
       }
-      if (key) ok(await sb.from('question_keys').upsert({ question_id: q.id, answer: key }));
-      return { ...q, key };
+      if (key) ok(await sb.from('question_keys').upsert({ question_id: q.id, answer: key, ...(explanation != null ? { explanation } : {}) }));
+      return { ...q, key, explanation };
     },
     async deleteQuestion(id) { ok(await sb.from('questions').delete().eq('id', id)); },
 
@@ -2699,7 +2729,7 @@ async function studentDashboard() {
     : empty('chart', 'No released results yet', 'Your progress chart appears after your first result is released.');
   const trend = rel_.length > 1 ? pct(rel_.at(-1).score, rel_.at(-1).max_score) - pct(rel_.at(-2).score, rel_.at(-2).max_score) : null;
 
-  const learn = await continueCard(), roadmap = await roadmapCard();
+  const learn = await continueCard(), roadmap = await roadmapCard(), streak = await streakCard();
   const html = `
     ${heroBanner({ av: u, title: `${greeting()}, ${esc(firstName(u))}`, sub: avail.length ? `You have ${avail.length} trivia challenge${avail.length > 1 ? 's' : ''} waiting. Let's go!` : "You're all caught up on this week's trivia — keep learning.",
       pills: [['user', `Level ${esc(u.level)}`], ['book', `${learn.total} lesson${learn.total === 1 ? '' : 's'} passed`], ['award', `${learn.certs.length} certificate${learn.certs.length === 1 ? '' : 's'}`]],
@@ -2722,6 +2752,7 @@ async function studentDashboard() {
             ${r.released ? `<b class="num" style="color:var(--navy)">${pct(r.score, r.max_score)}%</b>` : attemptBadge(r.status, false)}</div>`).join('')}</div>` : empty('inbox', 'No attempts yet', 'Your submissions will appear here.')}</div></section>
       </div>
       <div class="stack">
+        ${streak}
         ${learn.html}
         ${roadmap}
         <section class="card"><div class="card-head"><h2 class="grow">Upcoming</h2><a class="small" href="#/assessments">See all</a></div>
@@ -2772,7 +2803,8 @@ async function reviewModal(attemptId, title) {
     $('.modal-body', m.el).innerHTML = `<div class="row" style="margin-bottom:14px"><b class="num" style="font-size:22px;color:var(--navy)">${tot}/${max}</b><span class="muted">${pct(tot, max)}%</span></div>` +
       rows.map((q, i) => { const full = Number(q.awarded) >= q.points; return `<div class="review-q"><div class="row" style="align-items:flex-start">
         <div class="grow"><div class="tiny faint">Question ${i + 1}</div><div style="font-weight:560;color:var(--navy);margin:2px 0 8px">${esc(q.prompt)}</div>
-        <div class="small">Your answer: <span class="${full ? 'ok' : 'no'}">${ans(q)}</span></div>${full ? '' : `<div class="small">Correct answer: <b>${key(q)}</b></div>`}</div>
+        <div class="small">Your answer: <span class="${full ? 'ok' : 'no'}">${ans(q)}</span></div>${full ? '' : `<div class="small">Correct answer: <b>${key(q)}</b></div>`}
+        ${q.explanation ? `<div class="why">${icon('info')}<span>${esc(q.explanation)}</span></div>` : ''}</div>
         <span class="badge ${full ? 'b-green' : Number(q.awarded) > 0 ? 'b-amber' : 'b-red'} plain num">${q.awarded}/${q.points}</span></div></div>`; }).join('');
   } catch (e) { $('.modal-body', m.el).innerHTML = `<div class="form-err">${esc(e.message)}</div>`; }
 }
@@ -2797,7 +2829,7 @@ async function studentResults() {
           <td style="text-align:right">${r.released ? `<button class="btn sm" data-review="${r.attempt_id}" data-title="${esc(r.title)}">${icon('eye')}Review</button>` : r.status === 'in_progress' ? `<a class="btn sm primary" href="#/take/${r.assessment_id}">Resume</a>` : ''}</td></tr>`).join('')}
         </tbody></table></div>` : empty('inbox', 'No attempts yet', 'Take this week\'s trivia to get started.')}</div></section>
       <section class="card"><div class="card-head"><h2 class="grow">Progress</h2></div><div class="card-body">${chron.length ? lineChart(chron.slice(-8).map(r => ({ label: (r.title.match(/Week\s*\d+/i) || [''])[0].replace('Week ', 'Wk ') || fmtDate(r.submitted_at).slice(0, 6), value: pct(r.score, r.max_score), title: r.title }))) : empty('chart', 'No released results yet')}
-        <p class="small muted" style="margin-top:10px">${icon('lock', 'style="width:14px;height:14px;vertical-align:-2px"')} Scores and answers only appear after an examiner releases them.</p></div></section>
+        <p class="small muted" style="margin-top:10px">${icon('lock', 'style="width:14px;height:14px;vertical-align:-2px"')} Scores, answers and explanations appear when the trivia closes, or when an examiner releases them.</p></div></section>
     </div>`;
   return { html, bind: v => on(v, '[data-review]', 'click', (e, b) => reviewModal(b.dataset.review, b.dataset.title)) };
 }
@@ -2831,7 +2863,8 @@ async function profileView() {
   const u = App.user;
   const swatches = ['#078B58', '#102A43', '#2F6FAD', '#6B4FA0', '#B7791F', '#C2413A', '#0E7C86', '#5B6B7A'];
   const roleName = { student: 'Student', examiner: 'Examiner', admin: 'Super Administrator' }[u.role];
-  const html = `<div class="grid g-main">
+  const badges = u.role === 'student' && u.status === 'active' ? await badgesSection() : '';
+  const html = `${badges ? `<div style="margin-bottom:20px">${badges}</div>` : ''}<div class="grid g-main">
     <section class="card"><div class="card-head"><h2>Profile</h2></div><div class="card-body"><form id="pf">
       <div class="row" style="gap:16px;margin-bottom:20px">${avatar(u, 'lg')}<div><b style="color:var(--navy);font-size:16px">${esc(u.full_name || u.email)}</b><div class="small muted">${esc(u.email)}</div>
         <div class="row wrap" style="margin-top:6px;gap:6px"><span class="badge b-navy plain">${roleName}</span><span class="badge plain">Level ${esc(u.level)}</span>${u.student_id ? `<span class="badge b-amber plain">ID ${esc(u.student_id)}</span>` : ''}</div></div></div>
@@ -2895,7 +2928,7 @@ const Exam = (() => {
       <div class="card card-pad" style="max-width:460px;text-align:center;padding:36px 28px">
         <div class="ic green" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px">${icon('checkCircle', 'style="width:28px;height:28px"')}</div>
         <h1 style="font-size:22px">${status === 'already' ? 'Already submitted' : 'Answers submitted'}</h1>
-        <p class="muted" style="margin:8px 0 22px">${status === 'already' ? 'You have already completed this assessment.' : 'Well done! Your score will appear in My results once your examiner releases it.'}</p>
+        <p class="muted" style="margin:8px 0 22px">${status === 'already' ? 'You have already completed this assessment.' : (a.auto_release && a.closes_at ? `Well done! Your score, the correct answers and explanations appear in My results after the trivia closes on ${esc(fmtDT(a.closes_at))}.` : 'Well done! Your score will appear in My results once your examiner releases it.')}</p>
         <div class="row" style="justify-content:center"><a class="btn" href="#/results">My results</a><a class="btn primary" href="#/">Back to dashboard</a></div></div></div>`);
     document.title = `Submitted · ${a.title}`;
   }
@@ -2930,13 +2963,15 @@ const Exam = (() => {
     timer = setInterval(tick, 500); tick();
   }
 
+  // Each student sees answer options in their own order; the original index is what gets saved and graded.
+  function optOrder(q) { const idx = q.options.map((o, i) => i); return X.a.shuffle_options ? shuffle(idx, X.t.id + q.id) : idx; }
   function answered(q) { const v = X.answers[q.id]; return v !== undefined && v !== null && v !== ''; }
 
   function draw() {
     const { a, qs, cur } = X, q = qs[cur], n = qs.length, done = qs.filter(answered).length;
     const L = 'ABCDEFGH';
     let body;
-    if (q.kind === 'mcq') body = q.options.map((o, i) => `<button class="opt ${X.answers[q.id] === i ? 'sel' : ''}" data-opt="${i}" aria-pressed="${X.answers[q.id] === i}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`).join('');
+    if (q.kind === 'mcq') body = optOrder(q).map((i, pos) => `<button class="opt ${X.answers[q.id] === i ? 'sel' : ''}" data-opt="${i}" aria-pressed="${X.answers[q.id] === i}"><span class="l">${L[pos]}</span><span>${esc(q.options[i])}</span></button>`).join('');
     else if (q.kind === 'tf') body = [true, false].map((v, i) => `<button class="opt ${X.answers[q.id] === v ? 'sel' : ''}" data-tf="${v}" aria-pressed="${X.answers[q.id] === v}"><span class="l">${i ? 'F' : 'T'}</span><span>${v ? 'True' : 'False'}</span></button>`).join('');
     else body = `<label class="sr" for="sa">Your answer</label><input class="input" id="sa" style="height:50px;font-size:16px" maxlength="200" placeholder="Type your answer" value="${esc(X.answers[q.id] || '')}" autocomplete="off">
       <p class="small muted" style="margin-top:8px">Short answer — spelling matters, but capital letters don't.</p>`;
@@ -3043,7 +3078,7 @@ const Exam = (() => {
     const q = X.qs[X.cur], k = e.key.toUpperCase();
     if (e.key === 'ArrowRight') go(X.cur + 1);
     else if (e.key === 'ArrowLeft') go(X.cur - 1);
-    else if (q.kind === 'mcq' && k.length === 1 && 'ABCDEFGH'.indexOf(k) > -1 && 'ABCDEFGH'.indexOf(k) < q.options.length) pick('ABCDEFGH'.indexOf(k));
+    else if (q.kind === 'mcq' && k.length === 1 && 'ABCDEFGH'.indexOf(k) > -1 && 'ABCDEFGH'.indexOf(k) < q.options.length) pick(optOrder(q)['ABCDEFGH'.indexOf(k)]);
     else if (q.kind === 'tf' && (k === 'T' || k === 'F')) pick(k === 'T');
   });
   return { open, leave };
@@ -3072,13 +3107,14 @@ async function releaseResults(a, attempts, btn) {
   await busy(btn, () => api.saveAssessment({ id: a.id, results_released: true }));
   toast('Results released'); return true;
 }
+const copyQ = (q, aid, position) => ({ assessment_id: aid, ...(position != null ? { position } : {}), kind: q.kind, prompt: q.prompt, options: q.options, points: q.points, key: q.key, topic: q.topic || '', difficulty: q.difficulty || 'medium', explanation: q.explanation || '' });
 function nextWeekTitle(t) { return /week\s*(\d+)/i.test(t) ? t.replace(/(week\s*)(\d+)/i, (m, w, n) => w + (Number(n) + 1)) : t + ' (copy)'; }
 async function duplicateNextWeek(a) {
   const qs = await api.listQuestions(a.id, { withKeys: true });
   const wk = 7 * 864e5, shift = iso => iso ? new Date(new Date(iso).getTime() + wk).toISOString() : null;
   const n = await api.saveAssessment({ title: nextWeekTitle(a.title), category: a.category, description: a.description, level: a.level, duration_min: a.duration_min,
-    opens_at: shift(a.opens_at), closes_at: shift(a.closes_at), published: false, results_released: false, shuffle_questions: a.shuffle_questions });
-  for (const q of qs) await api.saveQuestion({ assessment_id: n.id, position: q.position, kind: q.kind, prompt: q.prompt, options: q.options, points: q.points, key: q.key });
+    opens_at: shift(a.opens_at), closes_at: shift(a.closes_at), published: false, results_released: false, shuffle_questions: a.shuffle_questions, shuffle_options: a.shuffle_options, auto_release: a.auto_release });
+  for (const q of qs) await api.saveQuestion(copyQ(q, n.id, q.position));
   return n;
 }
 function assessMenu(btn, a, attempts) {
@@ -3133,7 +3169,7 @@ function newAssessmentModal(prefill = {}) {
     if (!(d >= 1 && d <= 300)) { err.innerHTML = '<div class="form-err">Time limit must be between 1 and 300 minutes.</div>'; return; }
     try {
       const a = await busy(e.currentTarget, () => api.saveAssessment({ title: t, category: $('#nc', m.el).value.trim() || 'General', level: $('#nl', m.el).value,
-        opens_at: fromLocalInput($('#no', m.el).value), closes_at: fromLocalInput($('#ncl', m.el).value), duration_min: d, published: false }));
+        opens_at: fromLocalInput($('#no', m.el).value), closes_at: fromLocalInput($('#ncl', m.el).value), duration_min: d, published: false, shuffle_questions: true, shuffle_options: true, auto_release: true }));
       m.close(); toast('Draft created — now add questions'); location.hash = `#/edit/${a.id}`;
     } catch (x) { err.innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
   };
@@ -3221,14 +3257,20 @@ async function staffAssessments() {
 staffAssessments.meta = () => ({ title: 'Assessments', crumb: 'Create & schedule' });
 
 // ---------------- Editor ----------------
-function questionModal(aid, q, onSaved) {
-  q = q || { kind: 'mcq', prompt: '', options: ['', '', '', ''], points: 1, key: { index: 0 } };
+const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+const DIFF_BADGE = { easy: 'b-green', medium: 'b-amber', hard: 'b-red' };
+function questionModal(aid, q, onSaved, topics = []) {
+  q = q || { kind: 'mcq', prompt: '', options: ['', '', '', ''], points: 1, key: { index: 0 }, topic: App._lastTopic || '', difficulty: 'medium', explanation: '' };
   let kind = q.kind, opts = q.kind === 'mcq' ? q.options.slice() : ['', '', '', ''], correct = q.kind === 'mcq' && q.key ? q.key.index : 0;
   const m = openModal({ title: q.id ? 'Edit question' : 'Add question', wide: true, body: `<form id="qf">
     <div class="grid g-2" style="gap:12px"><div class="field"><label for="qk">Question type</label><select class="input" id="qk">${Object.entries(KIND).map(([k, l]) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="field"><label for="qp">Points</label><input class="input" id="qp" type="number" min="0" max="100" value="${q.points}"></div></div>
     <div class="field"><label for="qt">Question</label><textarea class="input" id="qt" maxlength="600">${esc(q.prompt)}</textarea></div>
-    <div id="qa"></div><div id="qerr"></div></form>`,
+    <div id="qa"></div>
+    <div class="grid g-2" style="gap:12px"><div class="field"><label for="qtp">Topic <span class="faint" style="font-weight:400">— for the question bank</span></label><input class="input" id="qtp" list="qtl" maxlength="40" placeholder="e.g. Food chemistry" value="${esc(q.topic || '')}"><datalist id="qtl">${topics.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div class="field"><label for="qdf">Difficulty</label><select class="input" id="qdf">${Object.entries(DIFF).map(([k, l]) => `<option value="${k}" ${k === (q.difficulty || 'medium') ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="qex">Explanation <span class="faint" style="font-weight:400">— shown to students when they review their answers</span></label><textarea class="input" id="qex" maxlength="1000" placeholder="Why is this the right answer?">${esc(q.explanation || '')}</textarea></div>
+    <div id="qerr"></div></form>`,
     foot: `<button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>Save question</button>` });
   const area = $('#qa', m.el);
   const drawA = () => {
@@ -3262,7 +3304,9 @@ function questionModal(aid, q, onSaved) {
     if (kind === 'mcq') { options = opts.map(o => o.trim()); if (options.some(o => !o)) return fail('Fill in every option, or remove empty ones.'); key = { index: correct }; }
     else if (kind === 'tf') key = { value: $('input[name=tfv]:checked', m.el).value === 'true' };
     else { const acc = $('#qs', m.el).value.split('\n').map(s => s.trim()).filter(Boolean); if (!acc.length) return fail('Add at least one accepted answer.'); key = { accepted: acc }; }
-    try { await busy(e.currentTarget, () => api.saveQuestion({ ...(q.id ? { id: q.id } : {}), assessment_id: aid, kind, prompt, options, points: pts, key })); m.close(); toast('Question saved'); onSaved(); } catch (x) {}
+    const topic = $('#qtp', m.el).value.trim().slice(0, 40), difficulty = $('#qdf', m.el).value, explanation = $('#qex', m.el).value.trim().slice(0, 1000);
+    App._lastTopic = topic;
+    try { await busy(e.currentTarget, () => api.saveQuestion({ ...(q.id ? { id: q.id } : {}), assessment_id: aid, kind, prompt, options, points: pts, key, topic, difficulty, explanation })); m.close(); toast('Question saved'); onSaved(); } catch (x) {}
   };
 }
 async function staffEditor(id) {
@@ -3284,15 +3328,20 @@ async function staffEditor(id) {
             <div class="field"><label for="dm">Time limit (min)</label><input class="input" id="dm" type="number" min="1" max="300" value="${a.duration_min}"></div>
             <div class="field"><label for="do">Opens</label><input class="input" id="do" type="datetime-local" value="${toLocalInput(a.opens_at)}"></div>
             <div class="field"><label for="dx">Closes</label><input class="input" id="dx" type="datetime-local" value="${toLocalInput(a.closes_at)}"></div>
-            <div class="field" style="justify-content:flex-end"><label class="check" style="height:40px"><input type="checkbox" id="dsh" ${a.shuffle_questions ? 'checked' : ''}>Shuffle question order</label></div></div>
+            </div>
+          <div class="field"><label>Fairness and feedback</label><div class="stack" style="gap:8px">
+            <label class="check"><input type="checkbox" id="dsh" ${a.shuffle_questions ? 'checked' : ''}>Shuffle question order for each student</label>
+            <label class="check"><input type="checkbox" id="dso" ${a.shuffle_options ? 'checked' : ''}>Shuffle answer options for each student</label>
+            <label class="check"><input type="checkbox" id="dar" ${a.auto_release ? 'checked' : ''}>Show scores, correct answers and explanations automatically when it closes</label>
+            <span class="hint">Short answers that need checking stay hidden until you mark them.</span></div></div>
           <div id="derr"></div><button class="btn navy">Save details</button></form></div></section>
         <section class="card"><div class="card-head"><div class="grow"><h2>Questions</h2><div class="small muted">${qs.length} question${qs.length === 1 ? '' : 's'} · ${total} point${total === 1 ? '' : 's'}</div></div>
-          <button class="btn primary sm" data-addq>${icon('plus')}Add question</button></div>
+          <button class="btn sm" data-draw>${icon('shuffle')}From bank</button><button class="btn primary sm" data-addq>${icon('plus')}Add question</button></div>
           <div class="card-body">${locked ? `<div class="form-ok" style="background:var(--amber-soft);color:var(--amber)">${ts.length} student${ts.length > 1 ? 's have' : ' has'} started this test. Edits to questions change how their answers are graded.</div>` : ''}
           ${qs.length ? qs.map((q, i) => `<div class="review-q"><div class="row" style="align-items:flex-start">
-            <div class="grow" style="min-width:0"><div class="row" style="gap:6px;margin-bottom:4px"><span class="tiny faint">Q${i + 1}</span><span class="badge plain">${KIND[q.kind]}</span><span class="badge b-navy plain">${q.points} pt${q.points === 1 ? '' : 's'}</span></div>
+            <div class="grow" style="min-width:0"><div class="row" style="gap:6px;margin-bottom:4px"><span class="tiny faint">Q${i + 1}</span><span class="badge plain">${KIND[q.kind]}</span><span class="badge b-navy plain">${q.points} pt${q.points === 1 ? '' : 's'}</span>${q.topic ? `<span class="badge plain">${esc(q.topic)}</span>` : ''}<span class="badge ${DIFF_BADGE[q.difficulty || 'medium']} plain">${DIFF[q.difficulty || 'medium']}</span></div>
               <div style="font-weight:560;color:var(--navy)">${esc(q.prompt)}</div>
-              <div class="small" style="margin-top:4px"><span class="muted">Answer:</span> <span class="ok" style="color:var(--green-2)">${esc(keyText(q))}</span></div></div>
+              <div class="small" style="margin-top:4px"><span class="muted">Answer:</span> <span class="ok" style="color:var(--green-2)">${esc(keyText(q))}</span></div>${q.explanation ? `<div class="small muted" style="margin-top:2px">${icon('info', 'style="width:13px;height:13px;vertical-align:-2px"')} ${esc(q.explanation)}</div>` : ''}</div>
             <div class="row" style="gap:4px;flex:none"><button class="icon-btn" data-up="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('left', 'style="transform:rotate(90deg)"')}</button>
               <button class="icon-btn" data-down="${i}" aria-label="Move down" ${i === qs.length - 1 ? 'disabled' : ''}>${icon('right', 'style="transform:rotate(90deg)"')}</button>
               <button class="icon-btn" data-editq="${q.id}" aria-label="Edit question">${icon('edit')}</button><button class="icon-btn" data-delq="${q.id}" aria-label="Delete question">${icon('trash')}</button></div></div></div>`).join('')
@@ -3320,10 +3369,12 @@ async function staffEditor(id) {
       if (!(d >= 1 && d <= 300)) { err.innerHTML = '<div class="form-err">Time limit must be 1–300 minutes.</div>'; return; }
       const o = fromLocalInput($('#do', v).value), c = fromLocalInput($('#dx', v).value);
       if (o && c && new Date(c) <= new Date(o)) { err.innerHTML = '<div class="form-err">Closing time must be after the opening time.</div>'; return; }
-      try { await busy($('#df button.navy', v), () => api.saveAssessment({ id: a.id, title: t, description: $('#dd', v).value.trim(), category: $('#dc', v).value.trim() || 'General', level: $('#dl', v).value, duration_min: d, opens_at: o, closes_at: c, shuffle_questions: $('#dsh', v).checked })); toast('Details saved'); render(); } catch (x) { err.innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
+      try { await busy($('#df button.navy', v), () => api.saveAssessment({ id: a.id, title: t, description: $('#dd', v).value.trim(), category: $('#dc', v).value.trim() || 'General', level: $('#dl', v).value, duration_min: d, opens_at: o, closes_at: c, shuffle_questions: $('#dsh', v).checked, shuffle_options: $('#dso', v).checked, auto_release: $('#dar', v).checked })); toast('Details saved'); render(); } catch (x) { err.innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
     });
-    on(v, '[data-addq]', 'click', () => questionModal(a.id, null, render));
-    on(v, '[data-editq]', 'click', (e, b) => questionModal(a.id, qs.find(q => q.id === b.dataset.editq), render));
+    const topicsP = api.listAllQuestions().then(all => [...new Set(all.map(x => x.topic).filter(Boolean))].sort()).catch(() => []);
+    on(v, '[data-addq]', 'click', async () => questionModal(a.id, null, render, await topicsP));
+    on(v, '[data-editq]', 'click', async (e, b) => questionModal(a.id, qs.find(q => q.id === b.dataset.editq), render, await topicsP));
+    on(v, '[data-draw]', 'click', () => drawModal(a, render));
     on(v, '[data-delq]', 'click', async (e, b) => { if (await confirmDialog('Delete this question?', { ok: 'Delete', danger: true })) { await busy(b, () => api.deleteQuestion(b.dataset.delq)); toast('Question deleted'); render(); } });
     const move = async (i, j, b) => { const A = qs[i], B = qs[j]; await busy(b, async () => { await api.saveQuestion({ id: A.id, assessment_id: a.id, position: j + 1 }); await api.saveQuestion({ id: B.id, assessment_id: a.id, position: i + 1 }); }); render(); };
     on(v, '[data-up]', 'click', (e, b) => { const i = Number(b.dataset.up); qs.forEach((q, k) => q.position = k + 1); move(i, i - 1, b); });
@@ -3341,29 +3392,87 @@ async function staffEditor(id) {
 staffEditor.meta = () => ({ title: 'Edit assessment', crumb: 'Assessments' });
 
 // ---------------- Question bank ----------------
+const qSig = q => `${q.kind}|${String(q.prompt).trim().toLowerCase().replace(/\s+/g, ' ')}`;
+// one entry per distinct question (newest copy wins), with every trivia it was used in
+function bankOf(all) {
+  const m = new Map();
+  for (const q of all.slice().sort((x, y) => new Date(y.created_at) - new Date(x.created_at))) {
+    const k = qSig(q), e = m.get(k);
+    if (e) { if (q.assessment_title && !e.used.includes(q.assessment_title)) e.used.push(q.assessment_title); if (!e.topic && q.topic) e.topic = q.topic; if (!e.explanation && q.explanation) e.explanation = q.explanation; }
+    else m.set(k, { ...q, used: q.assessment_title ? [q.assessment_title] : [] });
+  }
+  return [...m.values()];
+}
+const editable = as => as.filter(a => aState(a) === 'draft' || aState(a) === 'scheduled');
+
+// Draw random questions from the bank into an assessment
+async function drawModal(target, onDone) {
+  const [all, as] = await Promise.all([api.listAllQuestions(), target ? Promise.resolve([target]) : api.listAssessments()]);
+  const bank = bankOf(all), topics = [...new Set(bank.map(q => q.topic).filter(Boolean))].sort(), targets = target ? [target] : editable(as);
+  if (!targets.length) return toast('Create a draft or scheduled assessment first', true);
+  const m = openModal({ title: 'Add random questions from the bank', body: `
+    ${target ? '' : `<div class="field"><label for="rt">Add to</label><select class="input" id="rt">${targets.map(a => `<option value="${a.id}">${esc(a.title)} (${aState(a)})</option>`).join('')}</select></div>`}
+    <div class="grid g-2" style="gap:12px"><div class="field"><label for="rtp">Topic</label><select class="input" id="rtp"><option value="">Any topic</option>${topics.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
+      <div class="field"><label for="rdf">Difficulty</label><select class="input" id="rdf"><option value="">Any difficulty</option>${Object.entries(DIFF).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="rn">How many questions</label><input class="input" id="rn" type="number" min="1" max="50" value="5"></div>
+    <div class="callout key" id="rinfo"></div><div id="rerr"></div>`,
+    foot: `<button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>${icon('shuffle')}Add questions</button>` });
+  const el = m.el, tgt = () => target ? target.id : $('#rt', el).value;
+  let inTarget = new Set();
+  const pool = () => bank.filter(q => (!$('#rtp', el).value || q.topic === $('#rtp', el).value) && (!$('#rdf', el).value || (q.difficulty || 'medium') === $('#rdf', el).value) && !inTarget.has(qSig(q)));
+  const info = async () => { inTarget = new Set(all.filter(q => q.assessment_id === tgt()).map(qSig)); const n = pool().length; $('#rinfo', el).innerHTML = `<div>${n} matching question${n === 1 ? '' : 's'} available (questions already in this trivia are skipped).</div>`; };
+  $$('select', el).forEach(x => x.onchange = info); info();
+  $('[data-no]', el).onclick = () => m.close();
+  $('[data-yes]', el).onclick = e => {
+    const n = Number($('#rn', el).value), p = pool();
+    if (!(n >= 1 && n <= 50)) { $('#rerr', el).innerHTML = '<div class="form-err">Choose between 1 and 50 questions.</div>'; return; }
+    if (!p.length) { $('#rerr', el).innerHTML = '<div class="form-err">No questions match. Try another topic or difficulty.</div>'; return; }
+    const pick = p.map(q => [Math.random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(x => x[1]);
+    busy(e.currentTarget, async () => {
+      try { for (const q of pick) await api.saveQuestion(copyQ(q, tgt())); m.close(); toast(`${pick.length} question${pick.length > 1 ? 's' : ''} added${pick.length < n ? ` (only ${pick.length} matched)` : ''}`); onDone && onDone(); }
+      catch (x) { $('#rerr', el).innerHTML = `<div class="form-err">${esc(x.message)}</div>`; }
+    });
+  };
+}
+
 async function staffBank() {
-  const [qs, as] = await Promise.all([api.listAllQuestions(), api.listAssessments()]);
-  const k = App._bK || 'any', s = (App._bQ || '').toLowerCase();
-  const list = qs.filter(q => (k === 'any' || q.kind === k) && (!s || (q.prompt + ' ' + (q.assessment_title || '')).toLowerCase().includes(s)));
-  const targets = as.filter(a => aState(a) === 'draft' || aState(a) === 'scheduled');
-  const html = `<div class="toolbar"><div class="search" style="flex:1;max-width:420px">${icon('search')}<input class="input" id="bq" placeholder="Search ${qs.length} questions" value="${esc(App._bQ || '')}" aria-label="Search questions"></div>
+  const [all, as] = await Promise.all([api.listAllQuestions(), api.listAssessments()]);
+  const bank = bankOf(all), topics = [...new Set(bank.map(q => q.topic).filter(Boolean))].sort();
+  const k = App._bK || 'any', tp = App._bT || '', df = App._bD || '', s = (App._bQ || '').toLowerCase();
+  const list = bank.filter(q => (k === 'any' || q.kind === k) && (!tp || (tp === '-' ? !q.topic : q.topic === tp)) && (!df || (q.difficulty || 'medium') === df)
+    && (!s || (q.prompt + ' ' + q.used.join(' ') + ' ' + (q.topic || '')).toLowerCase().includes(s)));
+  const targets = editable(as);
+  const byTopic = topics.map(t => [t, bank.filter(q => q.topic === t).length]);
+  const html = `<section class="stats three">
+      <div class="stat"><div class="ic navy">${icon('book')}</div><div><b>${bank.length}</b><span>Questions in the bank</span></div></div>
+      <div class="stat"><div class="ic green">${icon('layers')}</div><div><b>${topics.length}</b><span>Topics</span></div></div>
+      <div class="stat"><div class="ic blue">${icon('info')}</div><div><b>${bank.filter(q => q.explanation).length}</b><span>With explanations</span></div></div></section>
+    <div class="toolbar" style="margin-top:18px"><div class="search" style="flex:1;max-width:380px">${icon('search')}<input class="input" id="bq" placeholder="Search questions" value="${esc(App._bQ || '')}" aria-label="Search questions"></div>
+      <select class="input" id="bt" style="width:auto" aria-label="Topic"><option value="">All topics</option>${byTopic.map(([t, n]) => `<option value="${esc(t)}" ${t === tp ? 'selected' : ''}>${esc(t)} (${n})</option>`).join('')}<option value="-" ${tp === '-' ? 'selected' : ''}>No topic yet</option></select>
+      <select class="input" id="bd" style="width:auto" aria-label="Difficulty"><option value="">Any difficulty</option>${Object.entries(DIFF).map(([x, l]) => `<option value="${x}" ${x === df ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <select class="input" id="bk" style="width:auto" aria-label="Question type"><option value="any">All types</option>${Object.entries(KIND).map(([x, l]) => `<option value="${x}" ${x === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <span class="spacer"></span><span class="small muted">${list.length} shown</span></div>
-    <section class="card"><div class="table-wrap">${list.length ? `<table class="table-cards"><thead><tr><th>Question</th><th>Type</th><th>Used in</th><th>Points</th><th></th></tr></thead><tbody>
-      ${list.map(q => `<tr><td class="full" style="max-width:480px"><div class="t" style="font-weight:500">${esc(q.prompt)}</div></td><td data-l="Type"><span class="badge plain">${KIND[q.kind]}</span></td>
-        <td data-l="Used in" class="small">${esc(q.assessment_title || '—')}</td><td data-l="Points" class="num">${q.points}</td>
-        <td style="text-align:right"><button class="btn sm" data-copy="${q.id}">${icon('copy')}Copy to…</button></td></tr>`).join('')}</tbody></table>` : empty('book', 'No questions found', qs.length ? 'Try a different search.' : 'Questions you write in any assessment will appear here.')}</div></section>`;
+      <span class="spacer"></span><button class="btn primary" data-rand>${icon('shuffle')}Random draw</button></div>
+    <p class="small muted" style="margin:-4px 0 12px">${list.length} shown · every question written in any trivia is saved here automatically. Add a topic and difficulty when you write a question to make it easy to reuse.</p>
+    <section class="card"><div class="table-wrap">${list.length ? `<table class="table-cards"><thead><tr><th>Question</th><th>Topic</th><th>Difficulty</th><th>Used in</th><th></th></tr></thead><tbody>
+      ${list.map(q => `<tr><td class="full" style="max-width:460px"><div class="t" style="font-weight:500">${esc(q.prompt)}</div><div class="small muted">${KIND[q.kind]} · ${q.points} pt${q.points === 1 ? '' : 's'}${q.explanation ? ' · has explanation' : ''}</div></td>
+        <td data-l="Topic" class="small">${q.topic ? esc(q.topic) : '<span class="faint">—</span>'}</td>
+        <td data-l="Difficulty"><span class="badge ${DIFF_BADGE[q.difficulty || 'medium']} plain">${DIFF[q.difficulty || 'medium']}</span></td>
+        <td data-l="Used in" class="small">${q.used.length ? `${esc(q.used[0])}${q.used.length > 1 ? ` <span class="muted">+${q.used.length - 1} more</span>` : ''}` : '—'}</td>
+        <td style="text-align:right"><button class="btn sm" data-copy="${q.id}">${icon('copy')}Copy to…</button></td></tr>`).join('')}</tbody></table>` : empty('book', 'No questions found', bank.length ? 'Try a different search or filter.' : 'Questions you write in any assessment will appear here.')}</div></section>`;
   return { html, bind: v => {
     let t; $('#bq', v).addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { App._bQ = e.target.value; render().then(() => { const i = $('#bq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 300); });
     $('#bk', v).onchange = e => { App._bK = e.target.value; render(); };
+    $('#bt', v).onchange = e => { App._bT = e.target.value; render(); };
+    $('#bd', v).onchange = e => { App._bD = e.target.value; render(); };
+    $('[data-rand]', v).onclick = () => drawModal(null, render);
     on(v, '[data-copy]', 'click', (e, b) => {
-      const q = qs.find(x => x.id === b.dataset.copy);
+      const q = list.find(x => x.id === b.dataset.copy);
       if (!targets.length) return toast('Create a draft or scheduled assessment first', true);
       const m = openModal({ title: 'Copy question to…', body: `<p class="small muted" style="margin-bottom:12px">${esc(q.prompt)}</p>
         <div class="field"><label for="ct">Assessment</label><select class="input" id="ct">${targets.map(a => `<option value="${a.id}">${esc(a.title)} (${aState(a)})</option>`).join('')}</select></div>`,
         foot: `<button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>Copy question</button>` });
       $('[data-no]', m.el).onclick = () => m.close();
-      $('[data-yes]', m.el).onclick = async ev => { const aid = $('#ct', m.el).value; try { await busy(ev.currentTarget, () => api.saveQuestion({ assessment_id: aid, kind: q.kind, prompt: q.prompt, options: q.options, points: q.points, key: q.key })); m.close(); toast('Question copied'); render(); } catch (x) {} };
+      $('[data-yes]', m.el).onclick = async ev => { const aid = $('#ct', m.el).value; try { await busy(ev.currentTarget, () => api.saveQuestion(copyQ(q, aid))); m.close(); toast('Question copied'); render(); } catch (x) {} };
     });
   } };
 }
@@ -4223,6 +4332,63 @@ async function roadmapPage(id) {
 roadmapPage.meta = () => ({ title: 'Roadmap', crumb: 'AFPEN Learn' });
 
 for (const r of ['student', 'examiner', 'admin']) Object.assign(ROUTES[r], { '/roadmap': roadmapsPage, '/roadmap/:id': roadmapPage });
+
+// =====================================================================
+// Trivia streaks and badges — worked out from the student's own records
+// =====================================================================
+const BADGES = [
+  { id: 'first', name: 'First steps', icon: 'play', color: 'green', how: 'Complete your first trivia', goal: 1, val: s => s.taken },
+  { id: 'streak3', name: 'On a roll', icon: 'flame', color: 'gold', how: 'Take 3 trivia in a row', goal: 3, val: s => s.best },
+  { id: 'streak5', name: 'Unstoppable', icon: 'flame', color: 'terra', how: 'Take 5 trivia in a row', goal: 5, val: s => s.best },
+  { id: 'regular', name: 'Trivia regular', icon: 'calendar', color: 'navy', how: 'Complete 10 trivia', goal: 10, val: s => s.taken },
+  { id: 'high', name: 'High flyer', icon: 'target', color: 'blue', how: 'Score 80% or more in 3 trivia', goal: 3, val: s => s.high },
+  { id: 'perfect', name: 'Perfect score', icon: 'medal', color: 'gold', how: 'Score 100% in a trivia', goal: 1, val: s => s.perfect },
+  { id: 'scholar', name: 'Scholar', icon: 'award', color: 'green', how: 'Earn an AFPEN Learn course certificate', goal: 1, val: s => s.certs },
+  { id: 'planner', name: 'Planner', icon: 'route', color: 'blue', how: 'Start a course roadmap', goal: 1, val: s => s.plans },
+];
+
+async function myAchievements() {
+  const [res, as, prog, plans] = await Promise.all([
+    api.myResults().catch(() => []), api.listAssessments().catch(() => []),
+    myProgress().catch(() => ({})), (typeof myPlans === 'function' ? myPlans() : Promise.resolve([])),
+  ]);
+  const done = new Set(res.filter(r => r.status !== 'in_progress').map(r => r.assessment_id));
+  const now = Date.now();
+  // published trivia in date order; a trivia still open that you haven't taken yet doesn't break your streak
+  const seq = as.filter(a => a.published && a.opens_at && new Date(a.opens_at).getTime() <= now)
+    .sort((x, y) => new Date(x.opens_at) - new Date(y.opens_at))
+    .filter(a => done.has(a.id) || (a.closes_at && new Date(a.closes_at).getTime() <= now))
+    .map(a => done.has(a.id));
+  let best = 0, run = 0; for (const d of seq) { run = d ? run + 1 : 0; best = Math.max(best, run); }
+  let current = 0; for (let i = seq.length - 1; i >= 0 && seq[i]; i--) current++;
+  const scored = res.filter(r => r.released && r.max_score).map(r => Number(r.score) / Number(r.max_score));
+  const certs = (typeof COURSES !== 'undefined' ? COURSES : []).filter(c => c.lessons.every(l => (prog[lkey(c.id, l.id)] || {}).passed)).length;
+  const s = { taken: done.size, best, current, high: scored.filter(x => x >= 0.8).length, perfect: scored.filter(x => x >= 1).length, certs, plans: plans.length };
+  const badges = BADGES.map(b => { const v = Math.min(b.val(s), b.goal); return { ...b, have: b.val(s) >= b.goal, v }; });
+  return { s, badges, earned: badges.filter(b => b.have), next: badges.filter(b => !b.have).sort((x, y) => (y.v / y.goal) - (x.v / x.goal))[0] || null };
+}
+
+const badgeTile = b => `<div class="bdg ${b.have ? 'have' : ''}" title="${esc(b.how)}"><span class="bi ${b.color}">${icon(b.icon)}</span><b>${esc(b.name)}</b>
+  <span class="tiny muted">${b.have ? 'Earned' : esc(b.how)}</span>${b.have ? '' : `<div class="progress sm"><div style="width:${Math.round(b.v / b.goal * 100)}%"></div></div>`}</div>`;
+
+// dashboard card
+async function streakCard() {
+  const A = await myAchievements(), s = A.s;
+  return `<section class="card streak-card"><div class="card-body">
+    <div class="row" style="gap:14px;align-items:center"><div class="flame ${s.current ? 'lit' : ''}">${icon('flame')}<b>${s.current}</b></div>
+      <div class="grow"><div style="font-family:var(--display);font-size:16px;color:var(--ink)">${s.current ? `${s.current}-trivia streak` : 'Start a streak'}</div>
+        <div class="small muted">${s.current ? `Best ever: ${s.best}. Take this week's trivia to keep it going.` : 'Take trivia week after week to build a streak.'}</div></div></div>
+    <div class="bdg-row">${A.earned.length ? A.earned.slice(-5).map(b => `<span class="bi ${b.color}" title="${esc(b.name)}">${icon(b.icon)}</span>`).join('') : ''}
+      <a class="small" href="#/profile" style="margin-left:auto">${A.earned.length} of ${BADGES.length} badges</a></div>
+    ${A.next ? `<div class="small muted" style="margin-top:8px">Next: <b style="color:var(--ink)">${esc(A.next.name)}</b> — ${esc(A.next.how)} (${A.next.v}/${A.next.goal})</div>` : ''}</div></section>`;
+}
+
+// profile section
+async function badgesSection() {
+  const A = await myAchievements();
+  return `<section class="card"><div class="card-head"><div class="grow"><h2>Badges</h2><div class="small muted">${A.earned.length} of ${BADGES.length} earned · current streak ${A.s.current}, best ${A.s.best}</div></div></div>
+    <div class="card-body"><div class="bdg-grid">${A.badges.map(badgeTile).join('')}</div></div></section>`;
+}
 
 boot();
 </script>
