@@ -1655,11 +1655,17 @@ const DemoAPI = (() => {
       users, assessments, questions, attempts, marks, announcements, audit, auditSeq: audit.length + 1 };
   }
 
+  // the demo database is shared across tabs, but who is signed in belongs to each tab
+  const SK = KEY + '-session';
+  const tabSession = () => { try { return sessionStorage.getItem(SK) || null; } catch (e) { return null; } };
   function load() {
-    try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return; } } catch (e) {}
-    seed();
+    try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); S.session = tabSession(); return; } } catch (e) {}
+    seed(); S.session = tabSession();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() {
+    try { if (S.session) sessionStorage.setItem(SK, S.session); else sessionStorage.removeItem(SK); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ ...S, session: null })); } catch (e) {}
+  }
 
   // -------- helpers mirroring the server rules --------
   const me = () => S.users.find(u => u.id === S.session);
@@ -2049,7 +2055,11 @@ const LiveAPI = (cfg) => {
     mode: 'live',
     async init() {
       await loadLib();
-      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      // Sign-ins belong to one browser tab: a new tab (or reopening the browser) asks to sign in again.
+      // Refreshing the same tab keeps you signed in.
+      let store; try { sessionStorage.setItem('afpen-t', '1'); sessionStorage.removeItem('afpen-t'); store = sessionStorage; } catch (e) { store = undefined; }
+      try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { storage: store, persistSession: !!store, autoRefreshToken: true } });
       sb.auth.onAuthStateChange((evt) => authCb(evt));
       return true;
     },
@@ -2093,7 +2103,7 @@ const LiveAPI = (cfg) => {
     async saveRoster(r) { ok(await sb.rpc('admin_upsert_roster', { p_student_id: r.student_id, p_full_name: r.full_name, p_level: r.academic_level, p_role: r.role })); },
     async releaseRoster(id) { ok(await sb.rpc('admin_release_roster', { p_student_id: id })); },
     async deleteRoster(id) { ok(await sb.rpc('admin_delete_roster', { p_student_id: id })); },
-    async signOut() { await sb.auth.signOut(); },
+    async signOut() { await sb.auth.signOut({ scope: 'local' }); },
     async resetPassword(email) {
       ok(await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: location.origin + location.pathname }));
       return true;
@@ -2482,7 +2492,7 @@ async function render() {
   if (App.recovery) return renderRecovery(root);
   const r = route();
   if (!App.user) return renderPublic(root, r, seq);
-  if (r === '/signin' || r === '/join') { location.hash = '#/'; return; }
+  if (r === '/signin' || r === '/join') { const n = App._next; App._next = null; location.hash = '#' + (n || '/'); return; }
   if (App.user.status !== 'active') return renderStatus(root);
   if (r.startsWith('/take/') && App.user.role === 'student') return Exam.open(root, r.split('/')[2]);
   if (App.examActive) Exam.leave();
@@ -2519,9 +2529,10 @@ function matchRoute(table, r) {
 }
 async function renderPublic(root, r, seq) {
   if (App.examActive) Exam.leave();
-  if (r === '/signin' || r === '/join') return renderAuth(root, r === '/join' ? 'up' : 'in');
+  if (r === '/signin' || r === '/join') return renderAuth(root, r === '/join' ? 'up' : 'in', r === '/signin' && App._next ? '<div class="form-ok">Please sign in to continue.</div>' : '');
   const [handler, params] = matchRoute(ROUTES.public, r);
-  if (!handler) { location.hash = '#/'; return; }
+  // any page that needs an account (trivia, results, dashboard pages…) goes to sign-in, then back to that page
+  if (!handler) { App._next = /^\/[a-z]/.test(r) ? r : null; location.hash = '#/signin'; return; }
   const active = r === '/' ? 'home' : 'learn';
   root.innerHTML = pubShell(active, loadingBlock());
   bindPub(root);
@@ -2664,7 +2675,7 @@ function renderAuth(root, mode = 'in', msg = '', ctx = {}) {
     } catch (x) { err(x.message); }
   });
 }
-function goHome() { if (location.hash === '#/' || !location.hash) render(); else location.hash = '#/'; }
+function goHome() { const n = App._next; App._next = null; const to = '#' + (n || '/'); if (location.hash === to || (!location.hash && to === '#/')) render(); else location.hash = to; }
 function renderStatus(root) {
   const u = App.user, pending = u.status === 'pending';
   root.innerHTML = authLayout(`<div class="ic ${pending ? 'amber' : 'red'}" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px">${icon(pending ? 'clock' : 'lock', 'style="width:24px;height:24px"')}</div>
